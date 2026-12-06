@@ -9,6 +9,8 @@
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/Docker-Gunicorn%20Ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
 
+**Live demo:** https://learnlift-oulad-studio.onrender.com (free hosting: the first load can take about a minute; runs on a 1,200-row demo sample, full-dataset benchmarks are in the table below)
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dark/overview.webp" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/screenshots/light/overview.webp" />
