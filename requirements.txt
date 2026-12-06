@@ -8,5 +8,5 @@ scipy==1.18.1
 xgboost==3.4.1
 lightgbm==4.7.0
 umap-learn==0.5.12
-joblib==1.5.3
+joblib==1.6.0
 gunicorn==27.0.1
