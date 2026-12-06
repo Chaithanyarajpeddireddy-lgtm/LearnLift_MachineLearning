@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Unsupervised Learning — LearnLift OULAD{% endblock %}
+{% block meta_description %}Explore K-Means, Hierarchical Ward, DBSCAN outliers, PCA, t-SNE, and UMAP student engagement cohorts interactively.{% endblock %}
+{% block page_kicker %}Clustering &amp; manifold projections ({{ unsupervised_count }} models){% endblock %}
+{% block page_title %}Unsupervised models ({{ unsupervised_count }}){% endblock %}
+
+{% block content %}
+<div id="unsupervisedRoot" class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Explore latent student engagement segments and 2D projections interactively with hover tooltips and cluster summaries.
+    </p>
+    <div class="ll-page-actions">
+      <button id="runUnsupBtn" type="button" class="ll-btn ll-btn-primary">
+        <span>Run model</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="unsupTablist" class="ll-tabs" role="tablist" aria-label="Unsupervised algorithms">
+    <button type="button" class="ll-tab" role="tab" data-algo="kmeans" aria-selected="{{ 'true' if active_tab == 'kmeans' else 'false' }}">K-Means</button>
+    <button type="button" class="ll-tab" role="tab" data-algo="hierarchical" aria-selected="{{ 'true' if active_tab == 'hierarchical' else 'false' }}">Hierarchical</button>
+    <button type="button" class="ll-tab" role="tab" data-algo="dbscan" aria-selected="{{ 'true' if active_tab == 'dbscan' else 'false' }}">DBSCAN</button>
+    <button type="button" class="ll-tab" role="tab" data-algo="pca" aria-selected="{{ 'true' if active_tab == 'pca' else 'false' }}">PCA</button>
+    <button type="button" class="ll-tab" role="tab" data-algo="tsne" aria-selected="{{ 'true' if active_tab == 'tsne' else 'false' }}">t-SNE</button>
+    <button type="button" class="ll-tab" role="tab" data-algo="umap" aria-selected="{{ 'true' if active_tab == 'umap' else 'false' }}">UMAP</button>
+  </div>
+
+  <section class="ll-card ll-toolbar">
+    <div>
+      <span id="unsupAlgoFamily" class="ll-badge ll-badge-category">Partitioning</span>
+      <h2 id="unsupAlgoTitle" class="ll-section-title ll-mt-3 ll-mb-1">K-Means clustering</h2>
+      <p id="unsupAlgoDesc" class="ll-supporting-text"></p>
+    </div>
+    <div id="unsupParamsRow" class="ll-row-gap"></div>
+  </section>
+
+  <section id="unsupResultsHost" class="ll-card ll-state-panel" data-state="idle" aria-live="polite" aria-busy="false">
+    <div id="unsupPlaceholder" class="ll-state-idle ll-empty">
+      <p class="ll-supporting-text">Choose an algorithm and parameters above, then select Run model.</p>
+    </div>
+
+    <div id="unsupLoading" class="ll-state-loading">
+      <div class="ll-toolbar ll-mb-3">
+        <div class="ll-row-gap">
+          <span class="ll-spinner" aria-hidden="true"></span>
+          <strong>Running <span id="unsupLoadingName">unsupervised fit</span></strong>
+        </div>
+        <span id="unsupLoadingElapsed" class="ll-badge ll-badge-meta ll-tabular-nums">0 s</span>
+      </div>
+      <div class="ll-grid-2">
+        <div class="ll-skeleton ll-skeleton-block"></div>
+        <div class="ll-skeleton ll-skeleton-block"></div>
+      </div>
+    </div>
+
+    <div id="unsupError" class="ll-state-error">
+      <div class="ll-empty">
+        <div class="ll-empty-title">Unsupervised fit failed</div>
+        <p id="unsupErrorMsg" class="ll-supporting-text">Could not compute clustering or manifold projection.</p>
+        <button id="unsupRetryBtn" type="button" class="ll-btn ll-btn-secondary ll-mt-2">Retry</button>
+      </div>
+    </div>
+
+    <div id="unsupResults" class="ll-state-success ll-stack-md">
+      <div class="ll-toolbar">
+        <h2 class="ll-section-title ll-mb-0">Results</h2>
+        <div id="unsupMetaRow" class="ll-row-gap"></div>
+      </div>
+
+      <div class="ll-grid-2">
+        <div class="ll-card-inner" id="unsupScatterWrap">
+          <h3 class="ll-section-title">Interactive 2D projection</h3>
+          <div class="ll-chart-frame" id="unsupChartFrame">
+            <div id="unsupScatterChart" class="ll-chart-box-lg"></div>
+          </div>
+          <div id="unsupFallbackHost"></div>
+        </div>
+
+        <div id="unsupExtraPanel" class="ll-card-inner ll-stack-sm"></div>
+      </div>
+
+      <div id="unsupDendroCard" class="ll-card-inner" hidden>
+        <h3 class="ll-section-title">Agglomerative dendrogram</h3>
+        <div id="unsupDendroHost"></div>
+      </div>
+
+      <div id="unsupProfilesGrid" class="card-grid-3" hidden></div>
+    </div>
+  </section>
+</div>
+
+{% set active_initial = kmeans_res or hierarchical_res or dbscan_res or pca_res or tsne_res or umap_res %}
+<script id="unsupInitialJson" type="application/json">{{ {
+  'active_tab': active_tab,
+  'defaults': {'k': k, 'eps': eps, 'min_samples': min_samples, 'perplexity': perplexity, 'linkage': linkage_method},
+  'initial_result': active_initial
+}|tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/charts.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/unsupervised.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Pre-processing — LearnLift OULAD{% endblock %}
+{% block meta_description %}Train-only imputation, standardization, one-hot encoding, and student-grouped splitting with zero target leakage.{% endblock %}
+{% block page_kicker %}Imputation, scaling &amp; split protocol{% endblock %}
+{% block page_title %}Pre-processing{% endblock %}
+
+{% block content %}
+<div class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Train-only imputation, standardization, and student-grouped splitting with zero target leakage.
+    </p>
+    <div class="ll-page-actions">
+      <a href="/api/export-preprocessed{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-btn ll-btn-primary">
+        <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+        <span>Download cleaned CSV</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="ll-grid-2">
+    <section class="ll-card ll-stack-sm">
+      <span class="ll-badge ll-badge-meta">Step 1: Missing value imputation</span>
+      <h2 class="ll-section-title">Imputation protocol</h2>
+      <p class="ll-muted">Statistical parameters are fit strictly inside each training fold:</p>
+      <ul class="clean-list">
+        <li><strong>Numeric features:</strong> {{ prep_info.missing_strategy.numerical }}</li>
+        <li><strong>Categorical features:</strong> {{ prep_info.missing_strategy.categorical }}</li>
+        <li><strong>Missing markers:</strong> OULAD <code>?</code> values normalized to NaN prior to imputation.</li>
+      </ul>
+    </section>
+
+    <section class="ll-card ll-stack-sm">
+      <span class="ll-badge ll-badge-meta">Step 2: Feature transformation</span>
+      <h2 class="ll-section-title">Scaling and one-hot encoding</h2>
+      <p class="ll-muted">Transforms raw tabular columns cleanly for linear, tree, and neural estimators:</p>
+      <ul class="clean-list">
+        <li><strong>Continuous scaling:</strong> {{ prep_info.scaling_strategy }}</li>
+        <li><strong>Categorical encoding:</strong> {{ prep_info.encoding_strategy }}</li>
+        <li><strong>Partitioning:</strong> {{ prep_info.train_test_split }}</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="ll-grid-2">
+    <section class="ll-card">
+      <h2 class="ll-section-title">Numeric features</h2>
+      <p class="ll-muted">Imputed with training median and standardized via <code>StandardScaler</code>:</p>
+      <div class="ll-tag-grid">
+        {% for feat in prep_info.numeric_columns %}
+        <span class="ll-badge ll-badge-meta">
+          <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>
+          <span>{{ feat }}</span>
+        </span>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="ll-card">
+      <h2 class="ll-section-title">Categorical features</h2>
+      <p class="ll-muted">Imputed with training mode and encoded via <code>OneHotEncoder</code>:</p>
+      <div class="ll-tag-grid">
+        {% for feat in prep_info.categorical_columns %}
+        <span class="ll-badge ll-badge-meta">
+          <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+          <span>{{ feat }}</span>
+        </span>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  {% if prep_info.sample_scaled_preview %}
+  <section class="ll-card ll-stack-md">
+    <h2 class="ll-section-title ll-mb-0">Numeric feature preview (unscaled values)</h2>
+    <div class="ll-table-wrap" tabindex="0" aria-label="Unscaled numeric feature preview">
+      <table class="ll-table has-sticky-col">
+        <thead>
+          <tr>
+            {% for key in prep_info.sample_scaled_preview[0].keys() %}
+            <th>{{ key }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in prep_info.sample_scaled_preview %}
+          <tr>
+            {% for val in row.values() %}
+            <td>{{ val }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — LearnLift OULAD{% endblock %}
+{% block meta_description %}Compare all 24 supervised models across full-course and Day-60 early-warning modes on full OULAD or live dataset splits.{% endblock %}
+{% block page_kicker %}Benchmark &amp; live comparisons{% endblock %}
+{% block page_title %}Analytics leaderboard ({{ classification_count + regression_count }}){% endblock %}
+
+{% block content %}
+<div id="leaderboardRoot" class="ll-stack-lg" data-early-warning="{{ 'true' if early_warning else 'false' }}" data-source="{{ source }}">
+  <div class="ll-page-header">
+    <p id="lbSourceNote" class="ll-page-desc">
+      {% if source == 'live' %}
+      Showing live evaluation on the active dataset.
+      {% else %}
+      Showing precomputed full OULAD benchmark results from <code>artifacts/metrics.json</code>.
+      {% endif %}
+    </p>
+
+    <div class="ll-page-actions">
+      <div class="ll-segmented" role="tablist" aria-label="Metric source">
+        <button type="button" class="ll-segmented-btn" role="tab" data-source-btn="benchmark" aria-selected="{{ 'true' if source != 'live' else 'false' }}">
+          Full OULAD benchmark
+        </button>
+        <button type="button" class="ll-segmented-btn" role="tab" data-source-btn="live" aria-selected="{{ 'true' if source == 'live' else 'false' }}">
+          Live on current dataset
+        </button>
+      </div>
+
+      <div class="ll-segmented" aria-label="Temporal cutoff">
+        <a href="/analytics{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-segmented-btn {% if not early_warning %}active{% endif %}">
+          Full-course
+        </a>
+        <a href="/analytics?early_warning=1{% if selected_module != 'ALL' %}&module={{ selected_module }}{% endif %}" class="ll-segmented-btn {% if early_warning %}active{% endif %}">
+          Early-warning (Day 60)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="liveEvalBar" class="ll-card" {% if source != 'live' %}hidden{% endif %}>
+    <div class="ll-toolbar">
+      <span class="ll-muted">Run all {{ classification_count + regression_count }} models dynamically on the currently mounted dataset ({{ selected_module }}).</span>
+      <button id="runLiveAnalyticsBtn" type="button" class="ll-btn ll-btn-primary ll-btn-sm">
+        <span>Run evaluation</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="ll-toolbar">
+    <div class="ll-row-gap">
+      <label for="lbSearch" class="sr-only">Search algorithms</label>
+      <input id="lbSearch" type="search" class="ll-input" placeholder="Filter models by name" />
+      <label for="lbFamilyFilter" class="sr-only">Filter by family</label>
+      <select id="lbFamilyFilter" class="ll-input">
+        <option value="ALL">All families</option>
+      </select>
+    </div>
+    <a href="/playground{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-btn ll-btn-secondary ll-btn-sm">
+      Open tuning playground
+    </a>
+  </div>
+
+  <section class="ll-card">
+    <div class="ll-toolbar ll-mb-3">
+      <div>
+        <h2 class="ll-section-title">Classification leaderboard ({{ classification_count }})</h2>
+        <p class="ll-muted">Click column headers to sort; click any model name to inspect its confusion matrix and rules.</p>
+      </div>
+    </div>
+
+    <div class="ll-table-wrap" tabindex="0" aria-label="Classification leaderboard">
+      <table id="clsLeaderboardTable" class="ll-table has-sticky-col">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="name">Algorithm</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="type">Family</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="acc">Accuracy</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="prec">Precision</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="rec">Recall</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="f1">F1-score</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="spec">Specificity</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="auc">ROC-AUC</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="fit_time_ms">Fit time</button></th>
+          </tr>
+        </thead>
+        <tbody id="clsTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ll-card">
+    <div class="ll-toolbar ll-mb-3">
+      <div>
+        <h2 class="ll-section-title">Regression leaderboard ({{ regression_count }})</h2>
+        <p class="ll-muted">Continuous weighted assessment grade evaluation. Best values per column are highlighted.</p>
+      </div>
+    </div>
+
+    <div class="ll-table-wrap" tabindex="0" aria-label="Regression leaderboard">
+      <table id="regLeaderboardTable" class="ll-table has-sticky-col">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="name">Algorithm</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="type">Family</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="r2">R²</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="mse">MSE</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="rmse">RMSE</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="mae">MAE</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="fit_time_ms">Fit time</button></th>
+          </tr>
+        </thead>
+        <tbody id="regTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script id="clsInitialData" type="application/json">{{ cls_summary|tojson }}</script>
+<script id="regInitialData" type="application/json">{{ reg_summary|tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='js/leaderboard.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

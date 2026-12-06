@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — LearnLift OULAD{% endblock %}
+{% block page_title %}Page not found{% endblock %}
+{% block page_kicker %}HTTP 404{% endblock %}
+{% block meta_description %}The requested LearnLift route does not exist.{% endblock %}
+
+{% block content %}
+<section class="ll-card ll-empty">
+  <span class="ll-badge ll-badge-meta">404 Not Found</span>
+  <h2 class="ll-section-title ll-mt-3">This workspace route does not exist</h2>
+  <p class="ll-supporting-text">
+    Verify the URL path or jump back to the overview dashboard or supervised studio.
+  </p>
+  <div class="ll-row-gap ll-mt-3">
+    <a href="/" class="ll-btn ll-btn-primary">Return to overview</a>
+    <a href="/supervised" class="ll-btn ll-btn-secondary">Open supervised studio</a>
+  </div>
+</section>
+{% endblock %}

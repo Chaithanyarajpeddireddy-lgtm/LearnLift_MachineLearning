@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Visualizations — LearnLift OULAD{% endblock %}
+{% block meta_description %}Interactive Apache ECharts academic grade histograms, outcome breakdowns, credit scatter plots, and feature correlations.{% endblock %}
+{% block page_kicker %}Interactive visual distributions &amp; correlations{% endblock %}
+{% block page_title %}Visualizations{% endblock %}
+
+{% block content %}
+<div id="vizPageRoot" class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Client-side Apache ECharts figures with interactive tooltips, theme reactivity, and built-in PNG export.
+    </p>
+  </div>
+
+  <div class="ll-grid-2">
+    <article class="ll-card ll-stack-sm" data-viz-card="histogram">
+      <div class="ll-viz-card-head">
+        <div class="ll-viz-card-head-text">
+          <h2 class="ll-section-title ll-mb-0">Assessment grade distribution</h2>
+          <p class="ll-supporting-text">Distribution of weighted average assessment scores across enrollments.</p>
+        </div>
+        <button type="button" class="ll-btn ll-btn-secondary ll-btn-sm" data-export-chart="vizHistChart" data-export-name="assessment-grade-distribution.png">
+          Save PNG
+        </button>
+      </div>
+      {% if fallback_mode and plots.get('histogram') %}
+      <img id="vizFallback_histogram" class="ll-responsive-img" src="data:image/png;base64,{{ plots.histogram }}" alt="Grade distribution fallback" />
+      {% else %}
+      <div class="ll-chart-frame">
+        <div id="vizHistChart" class="ll-chart-box"></div>
+      </div>
+      {% endif %}
+    </article>
+
+    <article class="ll-card ll-stack-sm" data-viz-card="outcomes">
+      <div class="ll-viz-card-head">
+        <div class="ll-viz-card-head-text">
+          <h2 class="ll-section-title ll-mb-0">Course outcomes breakdown</h2>
+          <p class="ll-supporting-text">Enrollment counts across Distinction, Pass, Fail, and Withdrawn categories.</p>
+        </div>
+        <button type="button" class="ll-btn ll-btn-secondary ll-btn-sm" data-export-chart="vizOutcomeChart" data-export-name="course-outcomes-breakdown.png">
+          Save PNG
+        </button>
+      </div>
+      {% if fallback_mode and plots.get('outcomes') %}
+      <img id="vizFallback_outcomes" class="ll-responsive-img" src="data:image/png;base64,{{ plots.outcomes }}" alt="Outcome distribution fallback" />
+      {% else %}
+      <div class="ll-chart-frame">
+        <div id="vizOutcomeChart" class="ll-chart-box"></div>
+      </div>
+      {% endif %}
+    </article>
+
+    <article class="ll-card ll-stack-sm" data-viz-card="scatter">
+      <div class="ll-viz-card-head">
+        <div class="ll-viz-card-head-text">
+          <h2 class="ll-section-title ll-mb-0">Credit load versus assessment grade</h2>
+          <p class="ll-supporting-text">Sampled relationship between concurrent studied credits and assessment scores.</p>
+        </div>
+        <button type="button" class="ll-btn ll-btn-secondary ll-btn-sm" data-export-chart="vizScatterChart" data-export-name="credit-load-vs-grade.png">
+          Save PNG
+        </button>
+      </div>
+      {% if fallback_mode and plots.get('scatter') %}
+      <img id="vizFallback_scatter" class="ll-responsive-img" src="data:image/png;base64,{{ plots.scatter }}" alt="Credit scatter fallback" />
+      {% else %}
+      <div class="ll-chart-frame">
+        <div id="vizScatterChart" class="ll-chart-box"></div>
+      </div>
+      {% endif %}
+    </article>
+
+    <article class="ll-card ll-stack-sm" data-viz-card="heatmap">
+      <div class="ll-viz-card-head">
+        <div class="ll-viz-card-head-text">
+          <h2 class="ll-section-title ll-mb-0">Feature correlation matrix</h2>
+          <p class="ll-supporting-text">Pearson correlation coefficients across numeric engagement and grade signals.</p>
+        </div>
+        <button type="button" class="ll-btn ll-btn-secondary ll-btn-sm" data-export-chart="vizHeatmapChart" data-export-name="feature-correlation-matrix.png">
+          Save PNG
+        </button>
+      </div>
+      {% if fallback_mode and plots.get('heatmap') %}
+      <img id="vizFallback_heatmap" class="ll-responsive-img" src="data:image/png;base64,{{ plots.heatmap }}" alt="Correlation heatmap fallback" />
+      {% else %}
+      <div class="ll-chart-frame">
+        <div id="vizHeatmapChart" class="ll-chart-box"></div>
+      </div>
+      {% endif %}
+    </article>
+  </div>
+</div>
+
+<script id="vizChartsJson" type="application/json">{{ chart_data|tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/charts.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/data_pages.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

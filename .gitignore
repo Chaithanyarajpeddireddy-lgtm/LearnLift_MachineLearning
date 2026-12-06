@@ -1,0 +1,36 @@
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+.env
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Windows helper batch files
+powershell.bat
+powershell.cmd
+
+# Raw OULAD CSVs & auto-generated demo folder
+Datasets/Datasets/*.csv
+Datasets/demo/
+*studentVle.csv
+
+# Trained model artifacts (generated locally via train.py)
+artifacts/*.joblib
+
+# Local archives and QA tooling
+*ARCHIVE*/
+ll-qa/
+test-results/

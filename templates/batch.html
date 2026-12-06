@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Cohort Analyzer — LearnLift OULAD{% endblock %}
+{% block meta_description %}Batch risk scoring for CSV student rosters with risk tier filtering, individual SHAP inspection, and export.{% endblock %}
+{% block page_kicker %}Batch risk evaluation &amp; CSV screening{% endblock %}
+{% block page_title %}Cohort analyzer{% endblock %}
+
+{% block content %}
+<div id="batchRoot" class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Score multiple student enrollments in a single pass, filter by tier, upload quoted CSV files, and inspect full student profiles.
+    </p>
+    <div class="ll-page-actions">
+      <button id="evaluateCohortBtn" type="button" class="ll-btn ll-btn-primary">
+        <span>Evaluate cohort</span>
+      </button>
+    </div>
+  </div>
+
+  <section class="ll-kpi-row" aria-label="Cohort risk tier summary">
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Total roster students</span>
+      <strong class="ll-stat-value" id="kpiTotal">{{ sample_records|length }}</strong>
+      <span class="ll-stat-sub">Active enrollments</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">On track (&ge;75%)</span>
+      <strong class="ll-stat-value text-success" id="kpiLowRisk">--</strong>
+      <span class="ll-stat-sub">High completion confidence</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Borderline (50–75%)</span>
+      <strong class="ll-stat-value text-warning" id="kpiModRisk">--</strong>
+      <span class="ll-stat-sub">Moderate pass probability</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Needs support (&lt;50%)</span>
+      <strong class="ll-stat-value text-danger" id="kpiHighRisk">--</strong>
+      <span class="ll-stat-sub">Priority outreach</span>
+    </div>
+  </section>
+
+  <section id="rosterPanel" class="ll-card ll-stack-md">
+    <div class="ll-toolbar">
+      <div class="ll-segmented" role="tablist" aria-label="Filter by risk tier">
+        <button type="button" class="ll-segmented-btn" role="tab" data-tier-filter="all" aria-selected="true">All (<span id="cntAll">{{ sample_records|length }}</span>)</button>
+        <button type="button" class="ll-segmented-btn" role="tab" data-tier-filter="success" aria-selected="false">On track (<span id="cntSuccess">0</span>)</button>
+        <button type="button" class="ll-segmented-btn" role="tab" data-tier-filter="warning" aria-selected="false">Borderline (<span id="cntWarning">0</span>)</button>
+        <button type="button" class="ll-segmented-btn" role="tab" data-tier-filter="danger" aria-selected="false">Needs support (<span id="cntDanger">0</span>)</button>
+      </div>
+
+      <div class="ll-row-gap">
+        <label for="batchSearchInput" class="sr-only">Search roster</label>
+        <input id="batchSearchInput" type="search" class="ll-input" placeholder="Search ID, module, education" />
+
+        <input type="file" id="rosterCsvInput" accept=".csv" hidden />
+        <button id="uploadCsvBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Upload CSV</button>
+        <button id="templateCsvBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Template CSV</button>
+        <button id="exportCsvBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Export CSV</button>
+      </div>
+    </div>
+
+    <div class="ll-table-wrap" tabindex="0" aria-label="Cohort student roster">
+      <table class="ll-table has-sticky-col" id="rosterTable">
+        <thead>
+          <tr>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="id_student">Student ID</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="code_module">Module</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="highest_education">Prior education</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="studied_credits">Credits</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="assessments_submitted">Assessments</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="grade_num">Expected grade</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="pass_prob_num">Pass prob.</button></th>
+            <th><button type="button" class="ll-sort-btn" data-sort-key="tier">Tier</button></th>
+          </tr>
+        </thead>
+        <tbody id="rosterTbody"></tbody>
+      </table>
+    </div>
+
+    <div id="batchPager" class="ll-toolbar" hidden>
+      <span id="batchPageInfo" class="ll-muted">Page 1</span>
+      <div class="ll-row-gap">
+        <button id="batchPrevBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Previous</button>
+        <button id="batchNextBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="ll-card">
+    <h2 class="ll-section-title">Add student record to roster</h2>
+    <form id="addStudentForm" class="ll-form-grid">
+      <div class="ll-field">
+        <label for="new_id">Student ID</label>
+        <input type="text" id="new_id" value="STD-{{ range(2000, 9999)|random }}" required />
+      </div>
+      <div class="ll-field">
+        <label for="new_module">Module</label>
+        <select id="new_module">
+          {% for mod in available_modules if mod.id != 'ALL' %}
+          <option value="{{ mod.id }}" {% if mod.id == 'BBB' %}selected{% endif %}>{{ mod.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="ll-field">
+        <label for="new_edu">Prior education</label>
+        <select id="new_edu">
+          <option value="A Level or Equivalent" selected>A Level or Equivalent</option>
+          <option value="HE Qualification">HE Qualification</option>
+          <option value="Lower Than A Level">Lower Than A Level</option>
+          <option value="Post Graduate Qualification">Post Graduate Qualification</option>
+          <option value="No Formal quals">No Formal quals</option>
+        </select>
+      </div>
+      <div class="ll-field">
+        <label for="new_imd">IMD band</label>
+        <select id="new_imd">
+          <option value="50-60%" selected>50-60%</option>
+          <option value="90-100%">90-100%</option>
+          <option value="30-40%">30-40%</option>
+          <option value="0-10%">0-10%</option>
+        </select>
+      </div>
+      <div class="ll-field">
+        <label for="new_age">Age</label>
+        <select id="new_age">
+          <option value="0-35" selected>0-35</option>
+          <option value="35-55">35-55</option>
+          <option value="55&lt;=">55&lt;=</option>
+        </select>
+      </div>
+      <div class="ll-field">
+        <label for="new_gender">Gender</label>
+        <select id="new_gender"><option value="M" selected>M</option><option value="F">F</option></select>
+      </div>
+      <div class="ll-field">
+        <label for="new_disability">Disability</label>
+        <select id="new_disability"><option value="N" selected>N</option><option value="Y">Y</option></select>
+      </div>
+      <div class="ll-field">
+        <label for="new_credits">Credits</label>
+        <input type="number" id="new_credits" value="60" min="30" max="360" step="30" required />
+      </div>
+      <div class="ll-field">
+        <label for="new_attempts">Attempts</label>
+        <input type="number" id="new_attempts" value="0" min="0" max="6" required />
+      </div>
+      <div class="ll-field">
+        <label for="new_submitted">Assessments</label>
+        <input type="number" id="new_submitted" value="4" min="0" max="12" required />
+      </div>
+      <div class="ll-field">
+        <label for="new_lead_time">Lead days</label>
+        <input type="number" id="new_lead_time" value="30" min="0" max="300" required />
+      </div>
+      <div class="ll-field ll-field-end">
+        <button type="submit" class="ll-btn ll-btn-primary">Add student</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div id="drawerBackdrop" class="ll-backdrop" hidden></div>
+<aside id="studentDetailDrawer" class="ll-drawer" role="dialog" aria-modal="true" aria-label="Student detail" hidden>
+  <div class="ll-drawer-head">
+    <h2 class="ll-section-title ll-mb-0">Student profile details</h2>
+    <button id="drawerCloseBtn" type="button" class="ll-toast-close" aria-label="Close detail drawer">
+      <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <div id="studentDrawerBody" class="ll-drawer-body"></div>
+</aside>
+
+<script id="batchInitialJson" type="application/json">{{ sample_records|tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='vendor/papaparse.min.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/batch.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

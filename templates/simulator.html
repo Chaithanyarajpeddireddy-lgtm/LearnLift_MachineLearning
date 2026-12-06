@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}Study Simulator — LearnLift OULAD{% endblock %}
+{% block meta_description %}Counterfactual What-If student intervention engine modeling coursework, credit load, and lead time deltas.{% endblock %}
+{% block page_kicker %}Counterfactual scenario analysis{% endblock %}
+{% block page_title %}Study simulator{% endblock %}
+
+{% block content %}
+<div id="simulatorRoot" class="ll-stack-lg">
+  <div class="ll-sim-toolbar">
+    <p class="ll-muted">
+      Compare an editable baseline against engagement interventions. Demographic fields are context only; interventions target coursework, credit load, and lead time.
+    </p>
+    <button id="resetSimBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">
+      <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      <span>Reset</span>
+    </button>
+  </div>
+
+  <div class="ll-sim-layout">
+    <div class="ll-stack-md">
+      <section class="ll-card ll-stack-sm" aria-label="Scenario presets">
+        <div class="ll-toolbar">
+          <h2 class="ll-section-title ll-mb-0">Scenario presets</h2>
+          <span class="ll-muted">Sets simulated targets relative to current baseline</span>
+        </div>
+        <div id="presetChips" class="ll-preset-row">
+          <button type="button" class="ll-preset-chip" data-preset="coursework" aria-pressed="false">Catch up on coursework</button>
+          <button type="button" class="ll-preset-chip" data-preset="credits" aria-pressed="false">Lighter credit load</button>
+          <button type="button" class="ll-preset-chip" data-preset="onboarding" aria-pressed="false">Early onboarding</button>
+          <button type="button" class="ll-preset-chip" data-preset="combined" aria-pressed="false">Combined plan</button>
+        </div>
+      </section>
+
+      <section class="ll-card ll-stack-sm" aria-label="Student profile">
+        <div class="ll-toolbar">
+          <h2 class="ll-section-title ll-mb-0">Student profile</h2>
+          <span class="ll-muted">Context only, not adjustable</span>
+        </div>
+        <div class="ll-profile-grid-3">
+          <div class="ll-field">
+            <label for="code_module">Course module</label>
+            <select id="code_module">
+              {% for mod in available_modules if mod.id != 'ALL' %}
+              <option value="{{ mod.id }}" {% if mod.id == 'BBB' %}selected{% endif %}>{{ mod.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="highest_education">Prior education</label>
+            <select id="highest_education">
+              <option value="A Level or Equivalent" selected>A Level or Equivalent</option>
+              <option value="HE Qualification">HE Qualification</option>
+              <option value="Lower Than A Level">Lower Than A Level</option>
+              <option value="Post Graduate Qualification">Post Graduate Qualification</option>
+              <option value="No Formal quals">No Formal quals</option>
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="imd_band">IMD band</label>
+            <select id="imd_band">
+              <option value="50-60%" selected>50-60%</option>
+              <option value="90-100%">90-100%</option>
+              <option value="70-80%">70-80%</option>
+              <option value="30-40%">30-40%</option>
+              <option value="0-10%">0-10%</option>
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="age_band">Age bracket</label>
+            <select id="age_band">
+              <option value="0-35" selected>0-35</option>
+              <option value="35-55">35-55</option>
+              <option value="55&lt;=">55&lt;=</option>
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="disability">Disability status</label>
+            <select id="disability">
+              <option value="N" selected>No (N)</option>
+              <option value="Y">Yes (Y)</option>
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="ctx_attempts">Previous attempts (context)</label>
+            <select id="ctx_attempts">
+              <option value="0" selected>0 (First attempt)</option>
+              <option value="1">1 retake</option>
+              <option value="2">2 retakes</option>
+              <option value="3">3+ retakes</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="ll-card ll-stack-md" aria-label="Engagement levers">
+        <div class="ll-toolbar">
+          <h2 class="ll-section-title ll-mb-0">Engagement levers</h2>
+          <span class="ll-muted">Dark tick marks baseline; blue segment shows shift</span>
+        </div>
+
+        <!-- Lever 1: Assessments Submitted -->
+        <div class="ll-lever-row" data-lever="submitted">
+          <div class="ll-lever-head">
+            <div class="ll-lever-title-wrap">
+              <span class="ll-lever-title">Assessments submitted</span>
+              <span class="ll-lever-tag">During course</span>
+            </div>
+            <div class="ll-lever-readout">
+              <span id="readout_submitted">3 to 6</span>
+              <span id="pill_submitted" class="ll-change-pill">+3</span>
+            </div>
+          </div>
+
+          <div class="ll-custom-slider">
+            <div class="ll-slider-rail" aria-hidden="true">
+              <div id="seg_submitted" class="ll-slider-segment"></div>
+              <div id="tick_submitted" class="ll-slider-base-tick"></div>
+            </div>
+            <input id="sim_submitted" type="range" min="0" max="12" step="1" value="6" aria-label="Simulated assessments submitted" />
+          </div>
+
+          <div class="ll-lever-inputs">
+            <div class="ll-lever-num-field">
+              <label for="base_submitted">Baseline</label>
+              <input id="base_submitted" type="number" min="0" max="12" step="1" value="3" />
+            </div>
+            <div class="ll-lever-num-field">
+              <label for="num_sim_submitted">Simulated</label>
+              <input id="num_sim_submitted" type="number" min="0" max="12" step="1" value="6" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Lever 2: Enrolled Credits -->
+        <div class="ll-lever-row" data-lever="credits">
+          <div class="ll-lever-head">
+            <div class="ll-lever-title-wrap">
+              <span class="ll-lever-title">Enrolled credits</span>
+              <span class="ll-lever-tag">At enrolment</span>
+            </div>
+            <div class="ll-lever-readout">
+              <span id="readout_credits">120 to 60 cr</span>
+              <span id="pill_credits" class="ll-change-pill">-60</span>
+            </div>
+          </div>
+
+          <div class="ll-custom-slider">
+            <div class="ll-slider-rail" aria-hidden="true">
+              <div id="seg_credits" class="ll-slider-segment"></div>
+              <div id="tick_credits" class="ll-slider-base-tick"></div>
+            </div>
+            <input id="sim_credits" type="range" min="30" max="240" step="30" value="60" aria-label="Simulated enrolled credits" />
+          </div>
+
+          <div class="ll-lever-inputs">
+            <div class="ll-lever-num-field">
+              <label for="base_credits">Baseline (cr)</label>
+              <input id="base_credits" type="number" min="30" max="240" step="30" value="120" />
+            </div>
+            <div class="ll-lever-num-field">
+              <label for="num_sim_credits">Simulated (cr)</label>
+              <input id="num_sim_credits" type="number" min="30" max="240" step="30" value="60" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Lever 3: Registration Lead Days -->
+        <div class="ll-lever-row" data-lever="lead_time">
+          <div class="ll-lever-head">
+            <div class="ll-lever-title-wrap">
+              <span class="ll-lever-title">Registration lead days</span>
+              <span class="ll-lever-tag">Before start</span>
+            </div>
+            <div class="ll-lever-readout">
+              <span id="readout_lead_time">10 to 60 days</span>
+              <span id="pill_lead_time" class="ll-change-pill">+50</span>
+            </div>
+          </div>
+
+          <div class="ll-custom-slider">
+            <div class="ll-slider-rail" aria-hidden="true">
+              <div id="seg_lead_time" class="ll-slider-segment"></div>
+              <div id="tick_lead_time" class="ll-slider-base-tick"></div>
+            </div>
+            <input id="sim_lead_time" type="range" min="0" max="180" step="5" value="60" aria-label="Simulated registration lead days" />
+          </div>
+
+          <div class="ll-lever-inputs">
+            <div class="ll-lever-num-field">
+              <label for="base_lead_time">Baseline (days)</label>
+              <input id="base_lead_time" type="number" min="0" max="180" step="5" value="10" />
+            </div>
+            <div class="ll-lever-num-field">
+              <label for="num_sim_lead_time">Simulated (days)</label>
+              <input id="num_sim_lead_time" type="number" min="0" max="180" step="5" value="60" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div id="simSheetBackdrop" class="ll-backdrop" hidden></div>
+    <aside id="simResultsAside" class="ll-sim-aside ll-stack-md" aria-label="Simulation results">
+      <div id="simCard" class="ll-card ll-stack-md" aria-live="polite">
+        <div class="ll-sim-sheet-head">
+          <h3 class="ll-section-title ll-mb-0">Simulation results</h3>
+          <button id="simSheetCloseBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Close</button>
+        </div>
+
+        <div class="ll-toolbar">
+          <div id="simResultTabs" class="ll-segmented" role="tablist" aria-label="Results view">
+            <button type="button" class="ll-segmented-btn" role="tab" data-sim-tab="summary" aria-selected="true">Summary</button>
+            <button type="button" class="ll-segmented-btn" role="tab" data-sim-tab="curve" aria-selected="false">Response curve</button>
+          </div>
+          <span class="ll-badge ll-badge-meta">LightGBM + XGBoost</span>
+        </div>
+
+        <div id="simTabSummary" class="ll-stack-md">
+          <div class="ll-delta-grid">
+            <div id="deltaGradeChip" class="ll-delta-chip">
+              <span class="ll-stat-label">Grade</span>
+              <strong id="deltaGradeText" class="ll-delta-chip-val">+0.0%</strong>
+              <span id="deltaGradeSub" class="ll-stat-sub">-- to --</span>
+            </div>
+            <div id="deltaPassChip" class="ll-delta-chip">
+              <span class="ll-stat-label">Pass probability</span>
+              <strong id="deltaPassText" class="ll-delta-chip-val">+0.0%</strong>
+              <span id="deltaPassSub" class="ll-stat-sub">-- to --</span>
+            </div>
+            <div id="deltaDropoutChip" class="ll-delta-chip">
+              <span class="ll-stat-label">Dropout risk</span>
+              <strong id="deltaDropoutText" class="ll-delta-chip-val">+0.0%</strong>
+              <span id="deltaDropoutSub" class="ll-stat-sub">-- to --</span>
+            </div>
+          </div>
+
+          <div class="ll-tier-shift-row">
+            <span class="ll-stat-label">Risk tier shift</span>
+            <div id="tierShiftWrap" class="ll-tier-shift-pair">
+              <span id="baseRiskTag" class="ll-risk-chip">Evaluating</span>
+              <svg id="tierArrowIcon" class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              <span id="simRiskTag" class="ll-risk-chip">Evaluating</span>
+              <span id="tierUnchangedNote" class="ll-supporting-text" hidden>unchanged</span>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="ll-section-title">Impact by lever (pass probability)</h3>
+            <div id="impactByLeverList" class="ll-impact-list"></div>
+          </div>
+
+          <div>
+            <h3 class="ll-section-title">Advisor insights</h3>
+            <ul id="simInsightsList" class="ll-insight-list"></ul>
+          </div>
+        </div>
+
+        <div id="simTabCurve" class="ll-stack-sm" hidden>
+          <div class="ll-toolbar">
+            <label for="curveLeverSelect" class="ll-stat-label">Sweep lever</label>
+            <select id="curveLeverSelect" class="ll-input">
+              <option value="submitted" selected>Assessments submitted</option>
+              <option value="credits">Enrolled credits</option>
+              <option value="lead_time">Registration lead days</option>
+            </select>
+          </div>
+          <div class="ll-chart-frame">
+            <div id="simCurveChart" class="ll-chart-box-sm"></div>
+          </div>
+        </div>
+
+        <div class="ll-sim-footer">
+          <span class="ll-muted">Model estimates from historical patterns, not guaranteed outcomes.</span>
+          <div class="ll-row-gap">
+            <button id="saveScenarioBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Save scenario</button>
+            <button id="copySummaryBtn" type="button" class="ll-btn ll-btn-primary ll-btn-sm">Copy summary</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="savedScenariosPanel" class="ll-card ll-stack-sm" hidden aria-label="Saved scenario comparison">
+        <div class="ll-toolbar">
+          <h3 class="ll-section-title ll-mb-0">Saved scenario comparison</h3>
+          <button id="clearScenariosBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Clear</button>
+        </div>
+        <div class="ll-table-wrap">
+          <table class="ll-table">
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Levers (Sub / Cr / Lead)</th>
+                <th>Grade delta</th>
+                <th>Pass delta</th>
+                <th>Dropout delta</th>
+              </tr>
+            </thead>
+            <tbody id="savedScenariosBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Responsive Sticky Bottom Summary Bar (< 1080px) -->
+  <div id="simBottomBar" class="ll-sim-bottom-bar" aria-label="Compact outcome summary">
+    <div class="ll-sim-bottom-metrics">
+      <span>Grade <strong id="barGradeDelta">+0.0%</strong></span>
+      <span>Pass <strong id="barPassDelta">+0.0%</strong></span>
+      <span>Dropout <strong id="barDropoutDelta">+0.0%</strong></span>
+    </div>
+    <button id="viewDetailsBtn" type="button" class="ll-btn ll-btn-primary ll-btn-sm">View details</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/simulator.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

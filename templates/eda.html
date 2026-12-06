@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}EDA Analytics — LearnLift OULAD{% endblock %}
+{% block meta_description %}Explore student pass rates and assessment scores across outcomes, prior education tiers, and age brackets.{% endblock %}
+{% block page_kicker %}Exploratory demographic &amp; academic subgroups{% endblock %}
+{% block page_title %}EDA analytics{% endblock %}
+
+{% block content %}
+<div id="edaPageRoot" class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Inspect completion rates and weighted assessment scores across outcome groups, prior education, and age brackets.
+    </p>
+  </div>
+
+  <section class="ll-kpi-row" aria-label="EDA summary metrics">
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Cohort size</span>
+      <strong class="ll-stat-value">{{ '{:,}'.format(eda.total_students) }}</strong>
+      <span class="ll-stat-sub">{% if selected_module == 'ALL' %}All modules{% else %}Module {{ selected_module }}{% endif %}</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Pass rate</span>
+      <strong class="ll-stat-value text-success">{{ eda.pass_rate }}%</strong>
+      <span class="ll-stat-sub">Pass or Distinction</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Mean grade</span>
+      <strong class="ll-stat-value text-primary">{{ eda.mean_score }}%</strong>
+      <span class="ll-stat-sub">Median {{ eda.median_score }}%</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Education tiers</span>
+      <strong class="ll-stat-value">{{ eda.edu_stats|length }}</strong>
+      <span class="ll-stat-sub">Subgroups with &gt;10 records</span>
+    </div>
+  </section>
+
+  <div class="ll-grid-2">
+    <section class="ll-card">
+      <h2 class="ll-section-title">Academic outcome breakdown</h2>
+      <div class="ll-chart-frame">
+        <div id="edaOutcomeChart" class="ll-chart-box"></div>
+      </div>
+    </section>
+
+    <section class="ll-card">
+      <h2 class="ll-section-title">Pass rate and mean score by prior education</h2>
+      <div class="ll-chart-frame">
+        <div id="edaEduChart" class="ll-chart-box"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="ll-card">
+    <h2 class="ll-section-title">Pass rate by age bracket</h2>
+    <div class="ll-chart-frame">
+      <div id="edaAgeChart" class="ll-chart-box-sm"></div>
+    </div>
+  </section>
+</div>
+
+<script id="edaPayloadJson" type="application/json">{{ eda|tojson }}</script>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/charts.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/data_pages.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

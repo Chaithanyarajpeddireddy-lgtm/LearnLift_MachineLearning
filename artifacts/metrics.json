@@ -1,0 +1,1843 @@
+{
+  "dataset_rows": 32593,
+  "regression_rows": 25820,
+  "total_train_seconds": 352.75,
+  "artifacts": {
+    "clf_path": "artifacts\\clf.joblib",
+    "reg_path": "artifacts\\reg.joblib",
+    "clf_model": "lightgbm",
+    "reg_model": "xgb_reg"
+  },
+  "classification_no_vle": [
+    {
+      "key": "lr",
+      "name": "Logistic Regression",
+      "desc": "Linear classification model optimizing log-loss with L2 regularization.",
+      "type": "Linear Classifier",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 255.48,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 77.93,
+      "prec": 76.22,
+      "rec": 77.81,
+      "f1": 77.0,
+      "spec": 78.05,
+      "auc": 85.07,
+      "tp": 2391,
+      "tn": 2652,
+      "fp": 746,
+      "fn": 682,
+      "tree_rules": null
+    },
+    {
+      "key": "entropy_full",
+      "name": "Entropy Decision Tree (Full Depth)",
+      "desc": "Binary CART Decision Tree utilizing Shannon Entropy (Information Gain) without depth limits.",
+      "type": "Tree-based",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 331.98,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 81.73,
+      "prec": 80.99,
+      "rec": 80.41,
+      "f1": 80.7,
+      "spec": 82.93,
+      "auc": 81.92,
+      "tp": 2471,
+      "tn": 2818,
+      "fp": 580,
+      "fn": 602,
+      "tree_rules": "|--- assessments_submitted <= 0.22\n|   |--- assessments_submitted <= -0.97\n|   |   |--- code_module_EEE <= 0.50\n|   |   |   |--- code_module_FFF <= 0.50\n|   |   |   |   |--- truncated branch of depth 13\n|   |   |   |--- code_module_FFF >  0.50\n|   |   |   |   |--- class: 0\n|   |   |--- code_module_EEE >  0.50\n|   |   |   |--- assessments_submitted <= -1.27\n|   |   |   |   |--- truncated branch of depth 9\n|   |   |   |--- assessments_submitted >  -1.27\n|   |   |   |   |--- truncated branch of depth 24\n|   |--- assessments_submitted >  -0.97\n|   |   |--- assessments_submitted <= -0.08\n|   |   |   |--- code_module_FFF <= 0.50\n|   |   |   |   |--- truncated branch of depth 35\n|   |   |   |--- code_module_FFF >  0.50\n|   |   |   |   |--- class: 0\n|   |   |--- assessments_submitted >  -0.08\n|   |   |   |--- code_module_DDD <= 0.50\n|   |   |   |   |--- truncated branch of depth 33\n|   |   |   |--- code_module_DDD >  0.50\n|   |   |   |   |--- truncated branch of depth 41\n|--- assessments_submitted >  0.22\n|   |--- assessments_submitted <= 0.51\n|   |   |--- code_module_GGG <= 0.50\n|   |   |   |--- code_module_CCC <= 0.50\n|   |   |   |   |--- truncated branch of depth 23\n|   |   |   |--- code_module_CCC >  0.50\n|   |   |   |   |--- truncated branch of depth 18\n|   |   |--- code_module_GGG >  0.50\n|   |   |   |--- studied_credits <= 0.61\n|   |   |   |   |--- truncated branch of depth 14\n|   |   |   |--- studied_credits >  0.61\n|   |   |   |   |--- class: 0\n|   |--- assessments_submitted >  0.51\n|   |   |--- code_module_DDD <= 0.50\n|   |   |   |--- imd_band_0-10% <= 0.50\n|   |   |   |   |--- truncated branch of depth 39\n|   |   |   |--- imd_band_0-10% >  0.50\n|   |   |   |   |--- truncated branch of depth 21\n|   |   |--- code_module_DDD >  0.50\n|   |   |   |--- assessments_submitted <= 1.41\n|   |   |   |   |--- truncated branch of depth 11\n|   |   |   |--- assessments_submitted >  1.41\n|   |   |   |   |--- truncated branch of depth 17\n"
+    },
+    {
+      "key": "entropy_d10",
+      "name": "Entropy Decision Tree (Max Depth=10)",
+      "desc": "Binary CART Decision Tree using Shannon Entropy with depth pruning (max_depth=10).",
+      "type": "Tree-based",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 230.13,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 86.11,
+      "prec": 82.72,
+      "rec": 89.42,
+      "f1": 85.94,
+      "spec": 83.11,
+      "auc": 91.66,
+      "tp": 2748,
+      "tn": 2824,
+      "fp": 574,
+      "fn": 325,
+      "tree_rules": "|--- assessments_submitted <= 0.22\n|   |--- assessments_submitted <= -0.97\n|   |   |--- code_module_EEE <= 0.50\n|   |   |   |--- code_module_FFF <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_FFF >  0.50\n|   |   |   |   |--- class: 0\n|   |   |--- code_module_EEE >  0.50\n|   |   |   |--- assessments_submitted <= -1.27\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  -1.27\n|   |   |   |   |--- truncated branch of depth 7\n|   |--- assessments_submitted >  -0.97\n|   |   |--- assessments_submitted <= -0.08\n|   |   |   |--- code_module_FFF <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_FFF >  0.50\n|   |   |   |   |--- class: 0\n|   |   |--- assessments_submitted >  -0.08\n|   |   |   |--- code_module_DDD <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_DDD >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|--- assessments_submitted >  0.22\n|   |--- assessments_submitted <= 0.51\n|   |   |--- code_module_GGG <= 0.50\n|   |   |   |--- code_module_CCC <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_CCC >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- code_module_GGG >  0.50\n|   |   |   |--- studied_credits <= 0.61\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- studied_credits >  0.61\n|   |   |   |   |--- class: 0\n|   |--- assessments_submitted >  0.51\n|   |   |--- code_module_DDD <= 0.50\n|   |   |   |--- imd_band_0-10% <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- imd_band_0-10% >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- code_module_DDD >  0.50\n|   |   |   |--- assessments_submitted <= 1.41\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  1.41\n|   |   |   |   |--- truncated branch of depth 7\n"
+    },
+    {
+      "key": "cart",
+      "name": "CART Decision Tree (Gini Impurity, Depth=10)",
+      "desc": "Classification and Regression Trees algorithm using Gini Impurity split metric.",
+      "type": "Tree-based",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 279.55,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 86.14,
+      "prec": 82.3,
+      "rec": 90.21,
+      "f1": 86.07,
+      "spec": 82.46,
+      "auc": 91.38,
+      "tp": 2772,
+      "tn": 2802,
+      "fp": 596,
+      "fn": 301,
+      "tree_rules": "|--- assessments_submitted <= 0.22\n|   |--- assessments_submitted <= -0.97\n|   |   |--- code_module_EEE <= 0.50\n|   |   |   |--- age_band_55<= <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- age_band_55<= >  0.50\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |--- code_module_EEE >  0.50\n|   |   |   |--- assessments_submitted <= -1.27\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  -1.27\n|   |   |   |   |--- truncated branch of depth 7\n|   |--- assessments_submitted >  -0.97\n|   |   |--- assessments_submitted <= -0.08\n|   |   |   |--- code_module_FFF <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_FFF >  0.50\n|   |   |   |   |--- class: 0\n|   |   |--- assessments_submitted >  -0.08\n|   |   |   |--- code_module_DDD <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_DDD >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|--- assessments_submitted >  0.22\n|   |--- assessments_submitted <= 0.51\n|   |   |--- code_module_GGG <= 0.50\n|   |   |   |--- code_module_CCC <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_CCC >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- code_module_GGG >  0.50\n|   |   |   |--- studied_credits <= 0.61\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- studied_credits >  0.61\n|   |   |   |   |--- class: 0\n|   |--- assessments_submitted >  0.51\n|   |   |--- code_module_DDD <= 0.50\n|   |   |   |--- imd_band_0-10% <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- imd_band_0-10% >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- code_module_DDD >  0.50\n|   |   |   |--- assessments_submitted <= 1.41\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  1.41\n|   |   |   |   |--- truncated branch of depth 7\n"
+    },
+    {
+      "key": "rf",
+      "name": "Random Forest Classifier (Bagging)",
+      "desc": "Ensemble of 100 decorrelated decision trees built on bootstrap samples to reduce variance.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 2391.71,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 84.04,
+      "prec": 85.44,
+      "rec": 80.02,
+      "f1": 82.64,
+      "spec": 87.67,
+      "auc": 91.11,
+      "tp": 2459,
+      "tn": 2979,
+      "fp": 419,
+      "fn": 614,
+      "tree_rules": null
+    },
+    {
+      "key": "extra_trees",
+      "name": "Extra Trees Classifier (Extremely Randomized)",
+      "desc": "Randomized decision trees testing random thresholds for faster training and smoother boundaries.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 2930.25,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 83.09,
+      "prec": 82.84,
+      "rec": 81.22,
+      "f1": 82.02,
+      "spec": 84.79,
+      "auc": 90.08,
+      "tp": 2496,
+      "tn": 2881,
+      "fp": 517,
+      "fn": 577,
+      "tree_rules": null
+    },
+    {
+      "key": "adaboost",
+      "name": "AdaBoost Classifier (50 Stumps)",
+      "desc": "Adaptive Boosting sequentially focusing on hard-to-classify students using decision stumps.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 1789.36,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 81.3,
+      "prec": 80.71,
+      "rec": 79.66,
+      "f1": 80.18,
+      "spec": 82.78,
+      "auc": 89.9,
+      "tp": 2448,
+      "tn": 2813,
+      "fp": 585,
+      "fn": 625,
+      "tree_rules": null
+    },
+    {
+      "key": "gradboost",
+      "name": "Gradient Boosting Classifier (100 Trees)",
+      "desc": "Gradient-boosted decision trees minimizing deviance loss with learning_rate=0.1.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 5778.08,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 86.88,
+      "prec": 84.41,
+      "rec": 88.77,
+      "f1": 86.53,
+      "spec": 85.17,
+      "auc": 93.36,
+      "tp": 2728,
+      "tn": 2894,
+      "fp": 504,
+      "fn": 345,
+      "tree_rules": null
+    },
+    {
+      "key": "xgboost",
+      "name": "XGBoost Classifier",
+      "desc": "Extreme Gradient Boosting with histogram binning and second-order loss optimization.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 609.13,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 87.14,
+      "prec": 84.59,
+      "rec": 89.16,
+      "f1": 86.82,
+      "spec": 85.31,
+      "auc": 93.45,
+      "tp": 2740,
+      "tn": 2899,
+      "fp": 499,
+      "fn": 333,
+      "tree_rules": null
+    },
+    {
+      "key": "lightgbm",
+      "name": "LightGBM Classifier",
+      "desc": "Light Gradient Boosting Machine utilizing Gradient-based One-Side Sampling (GOSS).",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 486.52,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 87.03,
+      "prec": 84.31,
+      "rec": 89.33,
+      "f1": 86.74,
+      "spec": 84.96,
+      "auc": 93.44,
+      "tp": 2745,
+      "tn": 2887,
+      "fp": 511,
+      "fn": 328,
+      "tree_rules": null
+    },
+    {
+      "key": "knn",
+      "name": "K-Nearest Neighbors (KNN, k=7)",
+      "desc": "Instance-based non-parametric classifier predicting outcome from 7 closest student profiles.",
+      "type": "Instance-Based",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 106.48,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 79.0,
+      "prec": 76.58,
+      "rec": 80.34,
+      "f1": 78.42,
+      "spec": 77.78,
+      "auc": 86.33,
+      "tp": 2469,
+      "tn": 2643,
+      "fp": 755,
+      "fn": 604,
+      "tree_rules": null
+    },
+    {
+      "key": "mlp",
+      "name": "Multi-Layer Perceptron (MLP Neural Network)",
+      "desc": "Feed-forward artificial neural network with hidden layers (64, 32) and ReLU activations.",
+      "type": "Neural Network",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 44160.66,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 85.54,
+      "prec": 81.22,
+      "rec": 90.47,
+      "f1": 85.59,
+      "spec": 81.08,
+      "auc": 92.25,
+      "tp": 2780,
+      "tn": 2755,
+      "fp": 643,
+      "fn": 293,
+      "tree_rules": null
+    }
+  ],
+  "regression_no_vle": [
+    {
+      "key": "slr",
+      "name": "Simple Linear Regression",
+      "desc": "Univariate regression mapping the primary engagement feature directly to assessment grade.",
+      "type": "Linear Model",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 19.42,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.0611,
+      "mse": 271.055,
+      "rmse": 16.46,
+      "mae": 12.87,
+      "top_coefficients": []
+    },
+    {
+      "key": "mlr",
+      "name": "Multiple Linear Regression",
+      "desc": "Multivariate Ordinary Least Squares (OLS) regression utilizing all student demographic & study features.",
+      "type": "Linear Model",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 136.09,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.1834,
+      "mse": 235.736,
+      "rmse": 15.35,
+      "mae": 11.86,
+      "top_coefficients": [
+        {
+          "feature": "Module: EEE",
+          "impact": 11.103700515783117
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 7.830649366204167
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -6.972731398226816
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -6.825924466548144
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -6.389836634486233
+        },
+        {
+          "feature": "Module: GGG",
+          "impact": 6.357070634135381
+        },
+        {
+          "feature": "assessments_submitted",
+          "impact": 4.039832180445127
+        },
+        {
+          "feature": "IMD: Missing / Unknown",
+          "impact": 3.3817353809725335
+        }
+      ]
+    },
+    {
+      "key": "ridge",
+      "name": "Ridge Regression (L2 Regularization)",
+      "desc": "Tikhonov L2 penalty regression (alpha=1.0) preventing feature coefficient inflation.",
+      "type": "Regularized Linear",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 183.27,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.1834,
+      "mse": 235.7332,
+      "rmse": 15.35,
+      "mae": 11.86,
+      "top_coefficients": [
+        {
+          "feature": "Module: EEE",
+          "impact": 11.097358847593345
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 7.794845143643137
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -6.934731037526305
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -6.822656660202504
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -6.387735606514266
+        },
+        {
+          "feature": "Module: GGG",
+          "impact": 6.351250834123171
+        },
+        {
+          "feature": "assessments_submitted",
+          "impact": 4.039651563065863
+        },
+        {
+          "feature": "IMD: Missing / Unknown",
+          "impact": 3.3804685730244692
+        }
+      ]
+    },
+    {
+      "key": "lasso",
+      "name": "Lasso Regression (L1 Regularization)",
+      "desc": "Least Absolute Shrinkage Operator with L1 penalty (alpha=0.01) encouraging sparse weights.",
+      "type": "Regularized Linear",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 2016.99,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.1837,
+      "mse": 235.6451,
+      "rmse": 15.35,
+      "mae": 11.86,
+      "top_coefficients": [
+        {
+          "feature": "Module: EEE",
+          "impact": 12.802956154636279
+        },
+        {
+          "feature": "Module: GGG",
+          "impact": 7.9898090366848935
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 6.858019401621342
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -5.980740675144089
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -4.904333048119275
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -4.507684296863262
+        },
+        {
+          "feature": "assessments_submitted",
+          "impact": 4.05952841739153
+        },
+        {
+          "feature": "IMD: Missing / Unknown",
+          "impact": 3.3196068086020922
+        }
+      ]
+    },
+    {
+      "key": "elasticnet",
+      "name": "ElasticNet Regression (L1 + L2)",
+      "desc": "Hybrid regularization combining L1 sparsity with L2 coefficient shrinkage (l1_ratio=0.5).",
+      "type": "Regularized Linear",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 378.0,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.1767,
+      "mse": 237.6807,
+      "rmse": 15.42,
+      "mae": 11.94,
+      "top_coefficients": [
+        {
+          "feature": "Module: EEE",
+          "impact": 8.459415887207545
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -5.253226101148433
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -5.191208011191293
+        },
+        {
+          "feature": "Module: GGG",
+          "impact": 4.37248364014896
+        },
+        {
+          "feature": "assessments_submitted",
+          "impact": 3.9129766606835283
+        },
+        {
+          "feature": "Edu: Lower Than A Level",
+          "impact": -2.5343899761103823
+        },
+        {
+          "feature": "IMD: 0-10%",
+          "impact": -2.3391051610142677
+        },
+        {
+          "feature": "IMD: 10-20",
+          "impact": -2.0612623894525317
+        }
+      ]
+    },
+    {
+      "key": "dtr",
+      "name": "Decision Tree Regressor (Depth=6)",
+      "desc": "Non-linear tree regression segmenting student feature space via squared error reduction.",
+      "type": "Tree-based",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 143.09,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.1891,
+      "mse": 234.098,
+      "rmse": 15.3,
+      "mae": 11.81,
+      "top_coefficients": []
+    },
+    {
+      "key": "rf_reg",
+      "name": "Random Forest Regressor (Bagging)",
+      "desc": "Ensemble of 100 regression trees voting on continuous student assessment grades.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 7164.95,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2069,
+      "mse": 228.9526,
+      "rmse": 15.13,
+      "mae": 11.63,
+      "top_coefficients": []
+    },
+    {
+      "key": "extra_trees_reg",
+      "name": "Extra Trees Regressor",
+      "desc": "Extremely randomized regression ensemble with high variance reduction.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 9308.64,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2027,
+      "mse": 230.1696,
+      "rmse": 15.17,
+      "mae": 11.71,
+      "top_coefficients": []
+    },
+    {
+      "key": "ada_reg",
+      "name": "AdaBoost Regressor (50 Estimators)",
+      "desc": "Sequential adaptive boosting for continuous assessment score estimation.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 836.12,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.1316,
+      "mse": 250.684,
+      "rmse": 15.83,
+      "mae": 12.64,
+      "top_coefficients": []
+    },
+    {
+      "key": "gb_reg",
+      "name": "Gradient Boosting Regressor (100 Trees)",
+      "desc": "Additive forward stage-wise gradient boosting minimizing mean squared error loss.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 3764.24,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2192,
+      "mse": 225.4187,
+      "rmse": 15.01,
+      "mae": 11.59,
+      "top_coefficients": []
+    },
+    {
+      "key": "xgb_reg",
+      "name": "XGBoost Regressor",
+      "desc": "High-performance gradient boosted decision trees for continuous grade regression.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 438.98,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2194,
+      "mse": 225.3353,
+      "rmse": 15.01,
+      "mae": 11.58,
+      "top_coefficients": []
+    },
+    {
+      "key": "knn_reg",
+      "name": "K-Nearest Neighbors Regressor (k=7)",
+      "desc": "Non-parametric regression averaging grades of 7 most similar historical students.",
+      "type": "Instance-Based",
+      "early_warning": false,
+      "features_count": 10,
+      "fit_time_ms": 113.62,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.092,
+      "mse": 262.1382,
+      "rmse": 16.19,
+      "mae": 12.33,
+      "top_coefficients": []
+    }
+  ],
+  "classification_with_vle": [
+    {
+      "key": "lr",
+      "name": "Logistic Regression",
+      "desc": "Linear classification model optimizing log-loss with L2 regularization.",
+      "type": "Linear Classifier",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 236.05,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 88.22,
+      "prec": 86.93,
+      "rec": 88.51,
+      "f1": 87.71,
+      "spec": 87.96,
+      "auc": 94.12,
+      "tp": 2720,
+      "tn": 2989,
+      "fp": 409,
+      "fn": 353,
+      "tree_rules": null
+    },
+    {
+      "key": "entropy_full",
+      "name": "Entropy Decision Tree (Full Depth)",
+      "desc": "Binary CART Decision Tree utilizing Shannon Entropy (Information Gain) without depth limits.",
+      "type": "Tree-based",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 447.18,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 86.2,
+      "prec": 86.21,
+      "rec": 84.45,
+      "f1": 85.32,
+      "spec": 87.79,
+      "auc": 86.12,
+      "tp": 2595,
+      "tn": 2983,
+      "fp": 415,
+      "fn": 478,
+      "tree_rules": "|--- vle_active_days <= -0.51\n|   |--- assessments_submitted <= 0.22\n|   |   |--- vle_active_days <= -0.90\n|   |   |   |--- assessments_submitted <= -0.08\n|   |   |   |   |--- truncated branch of depth 10\n|   |   |   |--- assessments_submitted >  -0.08\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- vle_active_days >  -0.90\n|   |   |   |--- assessments_submitted <= -0.97\n|   |   |   |   |--- truncated branch of depth 9\n|   |   |   |--- assessments_submitted >  -0.97\n|   |   |   |   |--- truncated branch of depth 20\n|   |--- assessments_submitted >  0.22\n|   |   |--- vle_total_clicks <= -0.64\n|   |   |   |--- registration_lead_time <= 0.85\n|   |   |   |   |--- truncated branch of depth 14\n|   |   |   |--- registration_lead_time >  0.85\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |--- vle_total_clicks >  -0.64\n|   |   |   |--- code_module_DDD <= 0.50\n|   |   |   |   |--- truncated branch of depth 20\n|   |   |   |--- code_module_DDD >  0.50\n|   |   |   |   |--- class: 0\n|--- vle_active_days >  -0.51\n|   |--- assessments_submitted <= -0.97\n|   |   |--- code_module_EEE <= 0.50\n|   |   |   |--- code_module_FFF <= 0.50\n|   |   |   |   |--- truncated branch of depth 14\n|   |   |   |--- code_module_FFF >  0.50\n|   |   |   |   |--- class: 0\n|   |   |--- code_module_EEE >  0.50\n|   |   |   |--- assessments_submitted <= -1.27\n|   |   |   |   |--- truncated branch of depth 6\n|   |   |   |--- assessments_submitted >  -1.27\n|   |   |   |   |--- truncated branch of depth 13\n|   |--- assessments_submitted >  -0.97\n|   |   |--- vle_active_days <= 0.41\n|   |   |   |--- assessments_submitted <= 0.51\n|   |   |   |   |--- truncated branch of depth 30\n|   |   |   |--- assessments_submitted >  0.51\n|   |   |   |   |--- truncated branch of depth 32\n|   |   |--- vle_active_days >  0.41\n|   |   |   |--- vle_active_days <= 1.30\n|   |   |   |   |--- truncated branch of depth 30\n|   |   |   |--- vle_active_days >  1.30\n|   |   |   |   |--- truncated branch of depth 28\n"
+    },
+    {
+      "key": "entropy_d10",
+      "name": "Entropy Decision Tree (Max Depth=10)",
+      "desc": "Binary CART Decision Tree using Shannon Entropy with depth pruning (max_depth=10).",
+      "type": "Tree-based",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 422.08,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 89.89,
+      "prec": 85.23,
+      "rec": 95.22,
+      "f1": 89.95,
+      "spec": 85.08,
+      "auc": 93.81,
+      "tp": 2926,
+      "tn": 2891,
+      "fp": 507,
+      "fn": 147,
+      "tree_rules": "|--- vle_active_days <= -0.51\n|   |--- assessments_submitted <= 0.22\n|   |   |--- vle_active_days <= -0.90\n|   |   |   |--- assessments_submitted <= -0.08\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  -0.08\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- vle_active_days >  -0.90\n|   |   |   |--- assessments_submitted <= -0.97\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  -0.97\n|   |   |   |   |--- truncated branch of depth 7\n|   |--- assessments_submitted >  0.22\n|   |   |--- vle_total_clicks <= -0.64\n|   |   |   |--- registration_lead_time <= 0.85\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- registration_lead_time >  0.85\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |--- vle_total_clicks >  -0.64\n|   |   |   |--- code_module_DDD <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_DDD >  0.50\n|   |   |   |   |--- class: 0\n|--- vle_active_days >  -0.51\n|   |--- assessments_submitted <= -0.97\n|   |   |--- code_module_EEE <= 0.50\n|   |   |   |--- code_module_FFF <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_FFF >  0.50\n|   |   |   |   |--- class: 0\n|   |   |--- code_module_EEE >  0.50\n|   |   |   |--- assessments_submitted <= -1.27\n|   |   |   |   |--- truncated branch of depth 6\n|   |   |   |--- assessments_submitted >  -1.27\n|   |   |   |   |--- truncated branch of depth 7\n|   |--- assessments_submitted >  -0.97\n|   |   |--- vle_active_days <= 0.41\n|   |   |   |--- assessments_submitted <= 0.51\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  0.51\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- vle_active_days >  0.41\n|   |   |   |--- vle_active_days <= 1.30\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_active_days >  1.30\n|   |   |   |   |--- truncated branch of depth 7\n"
+    },
+    {
+      "key": "cart",
+      "name": "CART Decision Tree (Gini Impurity, Depth=10)",
+      "desc": "Classification and Regression Trees algorithm using Gini Impurity split metric.",
+      "type": "Tree-based",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 362.71,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 89.09,
+      "prec": 86.12,
+      "rec": 91.83,
+      "f1": 88.88,
+      "spec": 86.61,
+      "auc": 93.67,
+      "tp": 2822,
+      "tn": 2943,
+      "fp": 455,
+      "fn": 251,
+      "tree_rules": "|--- vle_active_days <= -0.36\n|   |--- assessments_submitted <= 0.22\n|   |   |--- vle_active_days <= -0.66\n|   |   |   |--- vle_active_days <= -0.84\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_active_days >  -0.84\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- vle_active_days >  -0.66\n|   |   |   |--- assessments_submitted <= -0.68\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  -0.68\n|   |   |   |   |--- truncated branch of depth 7\n|   |--- assessments_submitted >  0.22\n|   |   |--- code_module_DDD <= 0.50\n|   |   |   |--- vle_total_clicks <= -0.64\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_total_clicks >  -0.64\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- code_module_DDD >  0.50\n|   |   |   |--- assessments_submitted <= 1.41\n|   |   |   |   |--- class: 0\n|   |   |   |--- assessments_submitted >  1.41\n|   |   |   |   |--- truncated branch of depth 2\n|--- vle_active_days >  -0.36\n|   |--- assessments_submitted <= -0.97\n|   |   |--- code_module_EEE <= 0.50\n|   |   |   |--- vle_active_days <= 1.34\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_active_days >  1.34\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |--- code_module_EEE >  0.50\n|   |   |   |--- assessments_submitted <= -1.27\n|   |   |   |   |--- truncated branch of depth 6\n|   |   |   |--- assessments_submitted >  -1.27\n|   |   |   |   |--- truncated branch of depth 7\n|   |--- assessments_submitted >  -0.97\n|   |   |--- vle_active_days <= 0.41\n|   |   |   |--- assessments_submitted <= 0.51\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- assessments_submitted >  0.51\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- vle_active_days >  0.41\n|   |   |   |--- vle_active_days <= 1.19\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_active_days >  1.19\n|   |   |   |   |--- truncated branch of depth 7\n"
+    },
+    {
+      "key": "rf",
+      "name": "Random Forest Classifier (Bagging)",
+      "desc": "Ensemble of 100 decorrelated decision trees built on bootstrap samples to reduce variance.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 3432.29,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 89.54,
+      "prec": 84.99,
+      "rec": 94.7,
+      "f1": 89.58,
+      "spec": 84.87,
+      "auc": 95.39,
+      "tp": 2910,
+      "tn": 2884,
+      "fp": 514,
+      "fn": 163,
+      "tree_rules": null
+    },
+    {
+      "key": "extra_trees",
+      "name": "Extra Trees Classifier (Extremely Randomized)",
+      "desc": "Randomized decision trees testing random thresholds for faster training and smoother boundaries.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 3818.63,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 89.14,
+      "prec": 86.35,
+      "rec": 91.6,
+      "f1": 88.9,
+      "spec": 86.9,
+      "auc": 94.85,
+      "tp": 2815,
+      "tn": 2953,
+      "fp": 445,
+      "fn": 258,
+      "tree_rules": null
+    },
+    {
+      "key": "adaboost",
+      "name": "AdaBoost Classifier (50 Stumps)",
+      "desc": "Adaptive Boosting sequentially focusing on hard-to-classify students using decision stumps.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 2257.49,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 87.56,
+      "prec": 83.22,
+      "rec": 92.45,
+      "f1": 87.59,
+      "spec": 83.14,
+      "auc": 93.49,
+      "tp": 2841,
+      "tn": 2825,
+      "fp": 573,
+      "fn": 232,
+      "tree_rules": null
+    },
+    {
+      "key": "gradboost",
+      "name": "Gradient Boosting Classifier (100 Trees)",
+      "desc": "Gradient-boosted decision trees minimizing deviance loss with learning_rate=0.1.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 7944.3,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 90.09,
+      "prec": 86.17,
+      "rec": 94.27,
+      "f1": 90.04,
+      "spec": 86.32,
+      "auc": 95.69,
+      "tp": 2897,
+      "tn": 2933,
+      "fp": 465,
+      "fn": 176,
+      "tree_rules": null
+    },
+    {
+      "key": "xgboost",
+      "name": "XGBoost Classifier",
+      "desc": "Extreme Gradient Boosting with histogram binning and second-order loss optimization.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 708.63,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 89.89,
+      "prec": 85.25,
+      "rec": 95.18,
+      "f1": 89.94,
+      "spec": 85.11,
+      "auc": 95.55,
+      "tp": 2925,
+      "tn": 2892,
+      "fp": 506,
+      "fn": 148,
+      "tree_rules": null
+    },
+    {
+      "key": "lightgbm",
+      "name": "LightGBM Classifier",
+      "desc": "Light Gradient Boosting Machine utilizing Gradient-based One-Side Sampling (GOSS).",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 428.61,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 89.88,
+      "prec": 85.52,
+      "rec": 94.73,
+      "f1": 89.89,
+      "spec": 85.49,
+      "auc": 95.63,
+      "tp": 2911,
+      "tn": 2905,
+      "fp": 493,
+      "fn": 162,
+      "tree_rules": null
+    },
+    {
+      "key": "knn",
+      "name": "K-Nearest Neighbors (KNN, k=7)",
+      "desc": "Instance-based non-parametric classifier predicting outcome from 7 closest student profiles.",
+      "type": "Instance-Based",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 131.3,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 87.65,
+      "prec": 85.07,
+      "rec": 89.75,
+      "f1": 87.35,
+      "spec": 85.76,
+      "auc": 93.02,
+      "tp": 2758,
+      "tn": 2914,
+      "fp": 484,
+      "fn": 315,
+      "tree_rules": null
+    },
+    {
+      "key": "mlp",
+      "name": "Multi-Layer Perceptron (MLP Neural Network)",
+      "desc": "Feed-forward artificial neural network with hidden layers (64, 32) and ReLU activations.",
+      "type": "Neural Network",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 57510.57,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 88.39,
+      "prec": 86.49,
+      "rec": 89.55,
+      "f1": 87.99,
+      "spec": 87.35,
+      "auc": 94.39,
+      "tp": 2752,
+      "tn": 2968,
+      "fp": 430,
+      "fn": 321,
+      "tree_rules": null
+    }
+  ],
+  "regression_with_vle": [
+    {
+      "key": "slr",
+      "name": "Simple Linear Regression",
+      "desc": "Univariate regression mapping the primary engagement feature directly to assessment grade.",
+      "type": "Linear Model",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 14.04,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.0611,
+      "mse": 271.055,
+      "rmse": 16.46,
+      "mae": 12.87,
+      "top_coefficients": []
+    },
+    {
+      "key": "mlr",
+      "name": "Multiple Linear Regression",
+      "desc": "Multivariate Ordinary Least Squares (OLS) regression utilizing all student demographic & study features.",
+      "type": "Linear Model",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 148.16,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2432,
+      "mse": 218.4792,
+      "rmse": 14.78,
+      "mae": 11.29,
+      "top_coefficients": [
+        {
+          "feature": "Module: GGG",
+          "impact": 10.877578503578905
+        },
+        {
+          "feature": "Module: EEE",
+          "impact": 8.566462515964185
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -8.446667767173707
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 8.174647523537438
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -7.280868697835758
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -6.416283572506501
+        },
+        {
+          "feature": "Module: AAA",
+          "impact": -5.383199334382666
+        },
+        {
+          "feature": "vle_active_days",
+          "impact": 4.688142790685046
+        }
+      ]
+    },
+    {
+      "key": "ridge",
+      "name": "Ridge Regression (L2 Regularization)",
+      "desc": "Tikhonov L2 penalty regression (alpha=1.0) preventing feature coefficient inflation.",
+      "type": "Regularized Linear",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 102.89,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2432,
+      "mse": 218.4769,
+      "rmse": 14.78,
+      "mae": 11.29,
+      "top_coefficients": [
+        {
+          "feature": "Module: GGG",
+          "impact": 10.86622794603317
+        },
+        {
+          "feature": "Module: EEE",
+          "impact": 8.562071368608043
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -8.442695114548536
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 8.13610973972976
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -7.240395611700893
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -6.413433991870029
+        },
+        {
+          "feature": "Module: AAA",
+          "impact": -5.372226583115561
+        },
+        {
+          "feature": "vle_active_days",
+          "impact": 4.686902188111368
+        }
+      ]
+    },
+    {
+      "key": "lasso",
+      "name": "Lasso Regression (L1 Regularization)",
+      "desc": "Least Absolute Shrinkage Operator with L1 penalty (alpha=0.01) encouraging sparse weights.",
+      "type": "Regularized Linear",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 1400.52,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2433,
+      "mse": 218.4346,
+      "rmse": 14.78,
+      "mae": 11.29,
+      "top_coefficients": [
+        {
+          "feature": "Module: GGG",
+          "impact": 11.017655469885261
+        },
+        {
+          "feature": "Module: EEE",
+          "impact": 8.828444320787087
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -7.940947766564583
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 7.017487676162526
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -6.4595313261313265
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -5.945386734465065
+        },
+        {
+          "feature": "vle_active_days",
+          "impact": 4.627008054727133
+        },
+        {
+          "feature": "Module: AAA",
+          "impact": -4.524672943246767
+        }
+      ]
+    },
+    {
+      "key": "elasticnet",
+      "name": "ElasticNet Regression (L1 + L2)",
+      "desc": "Hybrid regularization combining L1 sparsity with L2 coefficient shrinkage (l1_ratio=0.5).",
+      "type": "Regularized Linear",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 581.49,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2338,
+      "mse": 221.1932,
+      "rmse": 14.87,
+      "mae": 11.37,
+      "top_coefficients": [
+        {
+          "feature": "Module: GGG",
+          "impact": 6.986890066218734
+        },
+        {
+          "feature": "Module: EEE",
+          "impact": 6.547180737224653
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -6.511950395839683
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -5.0742470556303445
+        },
+        {
+          "feature": "vle_active_days",
+          "impact": 4.133696176349882
+        },
+        {
+          "feature": "Edu: Lower Than A Level",
+          "impact": -2.5900480574607263
+        },
+        {
+          "feature": "IMD: 0-10%",
+          "impact": -2.183769398655574
+        },
+        {
+          "feature": "Module: AAA",
+          "impact": -1.9919372259422794
+        }
+      ]
+    },
+    {
+      "key": "dtr",
+      "name": "Decision Tree Regressor (Depth=6)",
+      "desc": "Non-linear tree regression segmenting student feature space via squared error reduction.",
+      "type": "Tree-based",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 238.01,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2151,
+      "mse": 226.5947,
+      "rmse": 15.05,
+      "mae": 11.45,
+      "top_coefficients": []
+    },
+    {
+      "key": "rf_reg",
+      "name": "Random Forest Regressor (Bagging)",
+      "desc": "Ensemble of 100 regression trees voting on continuous student assessment grades.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 11445.92,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2745,
+      "mse": 209.4359,
+      "rmse": 14.47,
+      "mae": 11.0,
+      "top_coefficients": []
+    },
+    {
+      "key": "extra_trees_reg",
+      "name": "Extra Trees Regressor",
+      "desc": "Extremely randomized regression ensemble with high variance reduction.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 11669.37,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2753,
+      "mse": 209.2081,
+      "rmse": 14.46,
+      "mae": 11.0,
+      "top_coefficients": []
+    },
+    {
+      "key": "ada_reg",
+      "name": "AdaBoost Regressor (50 Estimators)",
+      "desc": "Sequential adaptive boosting for continuous assessment score estimation.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 1241.69,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.1665,
+      "mse": 240.6309,
+      "rmse": 15.51,
+      "mae": 12.32,
+      "top_coefficients": []
+    },
+    {
+      "key": "gb_reg",
+      "name": "Gradient Boosting Regressor (100 Trees)",
+      "desc": "Additive forward stage-wise gradient boosting minimizing mean squared error loss.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 6801.05,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2723,
+      "mse": 210.069,
+      "rmse": 14.49,
+      "mae": 11.05,
+      "top_coefficients": []
+    },
+    {
+      "key": "xgb_reg",
+      "name": "XGBoost Regressor",
+      "desc": "High-performance gradient boosted decision trees for continuous grade regression.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 561.43,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.2746,
+      "mse": 209.4227,
+      "rmse": 14.47,
+      "mae": 11.03,
+      "top_coefficients": []
+    },
+    {
+      "key": "knn_reg",
+      "name": "K-Nearest Neighbors Regressor (k=7)",
+      "desc": "Non-parametric regression averaging grades of 7 most similar historical students.",
+      "type": "Instance-Based",
+      "early_warning": false,
+      "features_count": 13,
+      "fit_time_ms": 108.85,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.1761,
+      "mse": 237.8424,
+      "rmse": 15.42,
+      "mae": 11.64,
+      "top_coefficients": []
+    }
+  ],
+  "classification_day60": [
+    {
+      "key": "lr",
+      "name": "Logistic Regression",
+      "desc": "Linear classification model optimizing log-loss with L2 regularization.",
+      "type": "Linear Classifier",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 302.46,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 78.07,
+      "prec": 75.94,
+      "rec": 78.78,
+      "f1": 77.34,
+      "spec": 77.43,
+      "auc": 86.3,
+      "tp": 2421,
+      "tn": 2631,
+      "fp": 767,
+      "fn": 652,
+      "tree_rules": null
+    },
+    {
+      "key": "entropy_full",
+      "name": "Entropy Decision Tree (Full Depth)",
+      "desc": "Binary CART Decision Tree utilizing Shannon Entropy (Information Gain) without depth limits.",
+      "type": "Tree-based",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 719.87,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 72.0,
+      "prec": 70.49,
+      "rec": 70.58,
+      "f1": 70.54,
+      "spec": 73.28,
+      "auc": 71.93,
+      "tp": 2169,
+      "tn": 2490,
+      "fp": 908,
+      "fn": 904,
+      "tree_rules": "|--- assessments_submitted_d60 <= -0.91\n|   |--- code_module_GGG <= 0.50\n|   |   |--- vle_clicks_d60 <= -0.70\n|   |   |   |--- highest_education_Post Graduate Qualification <= 0.50\n|   |   |   |   |--- truncated branch of depth 10\n|   |   |   |--- highest_education_Post Graduate Qualification >  0.50\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |--- vle_clicks_d60 >  -0.70\n|   |   |   |--- vle_active_days_d60 <= -0.18\n|   |   |   |   |--- truncated branch of depth 16\n|   |   |   |--- vle_active_days_d60 >  -0.18\n|   |   |   |   |--- truncated branch of depth 5\n|   |--- code_module_GGG >  0.50\n|   |   |--- vle_resources_d60 <= -1.15\n|   |   |   |--- studied_credits <= 1.34\n|   |   |   |   |--- truncated branch of depth 17\n|   |   |   |--- studied_credits >  1.34\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |--- vle_resources_d60 >  -1.15\n|   |   |   |--- vle_active_days_d60 <= -0.95\n|   |   |   |   |--- truncated branch of depth 15\n|   |   |   |--- vle_active_days_d60 >  -0.95\n|   |   |   |   |--- truncated branch of depth 20\n|--- assessments_submitted_d60 >  -0.91\n|   |--- avg_score_d60 <= -0.66\n|   |   |--- avg_score_d60 <= -1.97\n|   |   |   |--- avg_score_d60 <= -2.30\n|   |   |   |   |--- truncated branch of depth 13\n|   |   |   |--- avg_score_d60 >  -2.30\n|   |   |   |   |--- truncated branch of depth 23\n|   |   |--- avg_score_d60 >  -1.97\n|   |   |   |--- code_module_GGG <= 0.50\n|   |   |   |   |--- truncated branch of depth 31\n|   |   |   |--- code_module_GGG >  0.50\n|   |   |   |   |--- truncated branch of depth 22\n|   |--- avg_score_d60 >  -0.66\n|   |   |--- vle_active_days_d60 <= 0.32\n|   |   |   |--- code_module_GGG <= 0.50\n|   |   |   |   |--- truncated branch of depth 34\n|   |   |   |--- code_module_GGG >  0.50\n|   |   |   |   |--- truncated branch of depth 28\n|   |   |--- vle_active_days_d60 >  0.32\n|   |   |   |--- avg_score_d60 <= 0.33\n|   |   |   |   |--- truncated branch of depth 28\n|   |   |   |--- avg_score_d60 >  0.33\n|   |   |   |   |--- truncated branch of depth 35\n"
+    },
+    {
+      "key": "entropy_d10",
+      "name": "Entropy Decision Tree (Max Depth=10)",
+      "desc": "Binary CART Decision Tree using Shannon Entropy with depth pruning (max_depth=10).",
+      "type": "Tree-based",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 493.06,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 78.29,
+      "prec": 74.54,
+      "rec": 82.43,
+      "f1": 78.29,
+      "spec": 74.54,
+      "auc": 85.44,
+      "tp": 2533,
+      "tn": 2533,
+      "fp": 865,
+      "fn": 540,
+      "tree_rules": "|--- assessments_submitted_d60 <= -0.91\n|   |--- code_module_GGG <= 0.50\n|   |   |--- vle_clicks_d60 <= -0.70\n|   |   |   |--- highest_education_Post Graduate Qualification <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- highest_education_Post Graduate Qualification >  0.50\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |--- vle_clicks_d60 >  -0.70\n|   |   |   |--- vle_active_days_d60 <= -0.18\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_active_days_d60 >  -0.18\n|   |   |   |   |--- truncated branch of depth 5\n|   |--- code_module_GGG >  0.50\n|   |   |--- vle_clicks_d60 <= -0.75\n|   |   |   |--- studied_credits <= 1.34\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- studied_credits >  1.34\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |--- vle_clicks_d60 >  -0.75\n|   |   |   |--- vle_active_days_d60 <= -0.95\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_active_days_d60 >  -0.95\n|   |   |   |   |--- truncated branch of depth 7\n|--- assessments_submitted_d60 >  -0.91\n|   |--- avg_score_d60 <= -0.66\n|   |   |--- avg_score_d60 <= -1.97\n|   |   |   |--- avg_score_d60 <= -2.30\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- avg_score_d60 >  -2.30\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- avg_score_d60 >  -1.97\n|   |   |   |--- code_module_GGG <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_GGG >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |--- avg_score_d60 >  -0.66\n|   |   |--- vle_active_days_d60 <= 0.32\n|   |   |   |--- code_module_GGG <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_GGG >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- vle_active_days_d60 >  0.32\n|   |   |   |--- avg_score_d60 <= 0.33\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- avg_score_d60 >  0.33\n|   |   |   |   |--- truncated branch of depth 7\n"
+    },
+    {
+      "key": "cart",
+      "name": "CART Decision Tree (Gini Impurity, Depth=10)",
+      "desc": "Classification and Regression Trees algorithm using Gini Impurity split metric.",
+      "type": "Tree-based",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 513.97,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 77.7,
+      "prec": 73.72,
+      "rec": 82.43,
+      "f1": 77.83,
+      "spec": 73.43,
+      "auc": 84.6,
+      "tp": 2533,
+      "tn": 2495,
+      "fp": 903,
+      "fn": 540,
+      "tree_rules": "|--- assessments_submitted_d60 <= -0.91\n|   |--- code_module_GGG <= 0.50\n|   |   |--- vle_active_days_d60 <= -0.18\n|   |   |   |--- vle_resources_d60 <= 1.52\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_resources_d60 >  1.52\n|   |   |   |   |--- truncated branch of depth 2\n|   |   |--- vle_active_days_d60 >  -0.18\n|   |   |   |--- registration_lead_time <= -0.94\n|   |   |   |   |--- truncated branch of depth 4\n|   |   |   |--- registration_lead_time >  -0.94\n|   |   |   |   |--- truncated branch of depth 4\n|   |--- code_module_GGG >  0.50\n|   |   |--- vle_active_days_d60 <= -0.95\n|   |   |   |--- vle_active_days_d60 <= -1.17\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- vle_active_days_d60 >  -1.17\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- vle_active_days_d60 >  -0.95\n|   |   |   |--- highest_education_A Level or Equivalent <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- highest_education_A Level or Equivalent >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|--- assessments_submitted_d60 >  -0.91\n|   |--- avg_score_d60 <= -0.66\n|   |   |--- avg_score_d60 <= -1.97\n|   |   |   |--- code_module_GGG <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_GGG >  0.50\n|   |   |   |   |--- truncated branch of depth 6\n|   |   |--- avg_score_d60 >  -1.97\n|   |   |   |--- code_module_GGG <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_GGG >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |--- avg_score_d60 >  -0.66\n|   |   |--- vle_active_days_d60 <= 0.10\n|   |   |   |--- code_module_GGG <= 0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- code_module_GGG >  0.50\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |--- vle_active_days_d60 >  0.10\n|   |   |   |--- avg_score_d60 <= 0.52\n|   |   |   |   |--- truncated branch of depth 7\n|   |   |   |--- avg_score_d60 >  0.52\n|   |   |   |   |--- truncated branch of depth 7\n"
+    },
+    {
+      "key": "rf",
+      "name": "Random Forest Classifier (Bagging)",
+      "desc": "Ensemble of 100 decorrelated decision trees built on bootstrap samples to reduce variance.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 4202.79,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 79.51,
+      "prec": 75.12,
+      "rec": 85.0,
+      "f1": 79.76,
+      "spec": 74.54,
+      "auc": 87.77,
+      "tp": 2612,
+      "tn": 2533,
+      "fp": 865,
+      "fn": 461,
+      "tree_rules": null
+    },
+    {
+      "key": "extra_trees",
+      "name": "Extra Trees Classifier (Extremely Randomized)",
+      "desc": "Randomized decision trees testing random thresholds for faster training and smoother boundaries.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 4528.14,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 77.99,
+      "prec": 74.81,
+      "rec": 80.9,
+      "f1": 77.74,
+      "spec": 75.37,
+      "auc": 86.84,
+      "tp": 2486,
+      "tn": 2561,
+      "fp": 837,
+      "fn": 587,
+      "tree_rules": null
+    },
+    {
+      "key": "adaboost",
+      "name": "AdaBoost Classifier (50 Stumps)",
+      "desc": "Adaptive Boosting sequentially focusing on hard-to-classify students using decision stumps.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 2606.66,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 78.33,
+      "prec": 75.26,
+      "rec": 81.0,
+      "f1": 78.03,
+      "spec": 75.93,
+      "auc": 87.08,
+      "tp": 2489,
+      "tn": 2580,
+      "fp": 818,
+      "fn": 584,
+      "tree_rules": null
+    },
+    {
+      "key": "gradboost",
+      "name": "Gradient Boosting Classifier (100 Trees)",
+      "desc": "Gradient-boosted decision trees minimizing deviance loss with learning_rate=0.1.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 9739.28,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 79.79,
+      "prec": 75.63,
+      "rec": 84.74,
+      "f1": 79.93,
+      "spec": 75.31,
+      "auc": 88.07,
+      "tp": 2604,
+      "tn": 2559,
+      "fp": 839,
+      "fn": 469,
+      "tree_rules": null
+    },
+    {
+      "key": "xgboost",
+      "name": "XGBoost Classifier",
+      "desc": "Extreme Gradient Boosting with histogram binning and second-order loss optimization.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 868.84,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 79.8,
+      "prec": 75.42,
+      "rec": 85.26,
+      "f1": 80.04,
+      "spec": 74.87,
+      "auc": 88.17,
+      "tp": 2620,
+      "tn": 2544,
+      "fp": 854,
+      "fn": 453,
+      "tree_rules": null
+    },
+    {
+      "key": "lightgbm",
+      "name": "LightGBM Classifier",
+      "desc": "Light Gradient Boosting Machine utilizing Gradient-based One-Side Sampling (GOSS).",
+      "type": "Ensemble (Boosting)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 548.04,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 79.66,
+      "prec": 75.43,
+      "rec": 84.8,
+      "f1": 79.84,
+      "spec": 75.01,
+      "auc": 88.13,
+      "tp": 2606,
+      "tn": 2549,
+      "fp": 849,
+      "fn": 467,
+      "tree_rules": null
+    },
+    {
+      "key": "knn",
+      "name": "K-Nearest Neighbors (KNN, k=7)",
+      "desc": "Instance-based non-parametric classifier predicting outcome from 7 closest student profiles.",
+      "type": "Instance-Based",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 233.62,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 77.22,
+      "prec": 73.93,
+      "rec": 80.38,
+      "f1": 77.02,
+      "spec": 74.37,
+      "auc": 84.15,
+      "tp": 2470,
+      "tn": 2527,
+      "fp": 871,
+      "fn": 603,
+      "tree_rules": null
+    },
+    {
+      "key": "mlp",
+      "name": "Multi-Layer Perceptron (MLP Neural Network)",
+      "desc": "Feed-forward artificial neural network with hidden layers (64, 32) and ReLU activations.",
+      "type": "Neural Network",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 58926.92,
+      "train_samples": 26122,
+      "test_samples": 6471,
+      "acc": 76.59,
+      "prec": 74.73,
+      "rec": 76.6,
+      "f1": 75.65,
+      "spec": 76.57,
+      "auc": 84.89,
+      "tp": 2354,
+      "tn": 2602,
+      "fp": 796,
+      "fn": 719,
+      "tree_rules": null
+    }
+  ],
+  "regression_day60": [
+    {
+      "key": "slr",
+      "name": "Simple Linear Regression",
+      "desc": "Univariate regression mapping the primary engagement feature directly to assessment grade.",
+      "type": "Linear Model",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 15.1,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.0051,
+      "mse": 287.2044,
+      "rmse": 16.95,
+      "mae": 13.32,
+      "top_coefficients": []
+    },
+    {
+      "key": "mlr",
+      "name": "Multiple Linear Regression",
+      "desc": "Multivariate Ordinary Least Squares (OLS) regression utilizing all student demographic & study features.",
+      "type": "Linear Model",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 148.33,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.6657,
+      "mse": 96.5018,
+      "rmse": 9.82,
+      "mae": 7.22,
+      "top_coefficients": [
+        {
+          "feature": "avg_score_d60",
+          "impact": 13.00592003734618
+        },
+        {
+          "feature": "Module: GGG",
+          "impact": 10.804957653290437
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -6.5344801430551
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -5.200139313881243
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 3.596204607936844
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -3.0676695556164177
+        },
+        {
+          "feature": "Module: BBB",
+          "impact": 2.1020903082341866
+        },
+        {
+          "feature": "IMD: Missing / Unknown",
+          "impact": 1.587491600378336
+        }
+      ]
+    },
+    {
+      "key": "ridge",
+      "name": "Ridge Regression (L2 Regularization)",
+      "desc": "Tikhonov L2 penalty regression (alpha=1.0) preventing feature coefficient inflation.",
+      "type": "Regularized Linear",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 135.12,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.6657,
+      "mse": 96.5022,
+      "rmse": 9.82,
+      "mae": 7.22,
+      "top_coefficients": [
+        {
+          "feature": "avg_score_d60",
+          "impact": 13.005592820451197
+        },
+        {
+          "feature": "Module: GGG",
+          "impact": 10.795012819409179
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -6.53038173586372
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -5.197166278317876
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 3.579289015340405
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -3.0501724541212973
+        },
+        {
+          "feature": "Module: BBB",
+          "impact": 2.100888587880191
+        },
+        {
+          "feature": "IMD: Missing / Unknown",
+          "impact": 1.586672587943702
+        }
+      ]
+    },
+    {
+      "key": "lasso",
+      "name": "Lasso Regression (L1 Regularization)",
+      "desc": "Least Absolute Shrinkage Operator with L1 penalty (alpha=0.01) encouraging sparse weights.",
+      "type": "Regularized Linear",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 812.85,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.6654,
+      "mse": 96.5816,
+      "rmse": 9.83,
+      "mae": 7.22,
+      "top_coefficients": [
+        {
+          "feature": "avg_score_d60",
+          "impact": 13.021099463861159
+        },
+        {
+          "feature": "Module: GGG",
+          "impact": 11.00843002220359
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -5.87779559253562
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -4.5485006274172015
+        },
+        {
+          "feature": "Edu: Post Graduate Qualification",
+          "impact": 2.6821358264648616
+        },
+        {
+          "feature": "Module: BBB",
+          "impact": 2.4803963960864017
+        },
+        {
+          "feature": "Edu: No Formal quals",
+          "impact": -2.0023007835167266
+        },
+        {
+          "feature": "IMD: Missing / Unknown",
+          "impact": 1.4422302883551754
+        }
+      ]
+    },
+    {
+      "key": "elasticnet",
+      "name": "ElasticNet Regression (L1 + L2)",
+      "desc": "Hybrid regularization combining L1 sparsity with L2 coefficient shrinkage (l1_ratio=0.5).",
+      "type": "Regularized Linear",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 457.61,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.6597,
+      "mse": 98.2412,
+      "rmse": 9.91,
+      "mae": 7.31,
+      "top_coefficients": [
+        {
+          "feature": "avg_score_d60",
+          "impact": 12.755233272508574
+        },
+        {
+          "feature": "Module: GGG",
+          "impact": 7.1268853414627396
+        },
+        {
+          "feature": "Module: DDD",
+          "impact": -4.8862293906217245
+        },
+        {
+          "feature": "Module: CCC",
+          "impact": -3.880493685654639
+        },
+        {
+          "feature": "Module: BBB",
+          "impact": 1.5699494754125833
+        },
+        {
+          "feature": "IMD: 0-10%",
+          "impact": -0.945803993873157
+        },
+        {
+          "feature": "Edu: Lower Than A Level",
+          "impact": -0.9324289973094161
+        },
+        {
+          "feature": "IMD: Missing / Unknown",
+          "impact": 0.6455502308842331
+        }
+      ]
+    },
+    {
+      "key": "dtr",
+      "name": "Decision Tree Regressor (Depth=6)",
+      "desc": "Non-linear tree regression segmenting student feature space via squared error reduction.",
+      "type": "Tree-based",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 255.75,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.6627,
+      "mse": 97.3709,
+      "rmse": 9.87,
+      "mae": 7.26,
+      "top_coefficients": []
+    },
+    {
+      "key": "rf_reg",
+      "name": "Random Forest Regressor (Bagging)",
+      "desc": "Ensemble of 100 regression trees voting on continuous student assessment grades.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 12854.73,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.681,
+      "mse": 92.077,
+      "rmse": 9.6,
+      "mae": 7.01,
+      "top_coefficients": []
+    },
+    {
+      "key": "extra_trees_reg",
+      "name": "Extra Trees Regressor",
+      "desc": "Extremely randomized regression ensemble with high variance reduction.",
+      "type": "Ensemble (Bagging)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 13133.43,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.6773,
+      "mse": 93.1446,
+      "rmse": 9.65,
+      "mae": 7.03,
+      "top_coefficients": []
+    },
+    {
+      "key": "ada_reg",
+      "name": "AdaBoost Regressor (50 Estimators)",
+      "desc": "Sequential adaptive boosting for continuous assessment score estimation.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 3518.12,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.4026,
+      "mse": 172.4505,
+      "rmse": 13.13,
+      "mae": 11.01,
+      "top_coefficients": []
+    },
+    {
+      "key": "gb_reg",
+      "name": "Gradient Boosting Regressor (100 Trees)",
+      "desc": "Additive forward stage-wise gradient boosting minimizing mean squared error loss.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 6985.48,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.6855,
+      "mse": 90.7887,
+      "rmse": 9.53,
+      "mae": 7.0,
+      "top_coefficients": []
+    },
+    {
+      "key": "xgb_reg",
+      "name": "XGBoost Regressor",
+      "desc": "High-performance gradient boosted decision trees for continuous grade regression.",
+      "type": "Ensemble (Boosting)",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 587.81,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.6857,
+      "mse": 90.7424,
+      "rmse": 9.53,
+      "mae": 7.0,
+      "top_coefficients": []
+    },
+    {
+      "key": "knn_reg",
+      "name": "K-Nearest Neighbors Regressor (k=7)",
+      "desc": "Non-parametric regression averaging grades of 7 most similar historical students.",
+      "type": "Instance-Based",
+      "early_warning": true,
+      "features_count": 14,
+      "fit_time_ms": 142.17,
+      "train_samples": 20650,
+      "test_samples": 5170,
+      "r2": 0.5815,
+      "mse": 120.8171,
+      "rmse": 10.99,
+      "mae": 8.38,
+      "top_coefficients": []
+    }
+  ],
+  "group_cv_5fold": {
+    "clf_no_vle_cv5": {
+      "task": "classification",
+      "model_key": "lightgbm",
+      "n_splits": 5,
+      "cv_acc_mean": 87.11,
+      "cv_acc_std": 0.41,
+      "cv_f1_mean": 86.75,
+      "cv_auc_mean": 93.97
+    },
+    "clf_with_vle_cv5": {
+      "task": "classification",
+      "model_key": "lightgbm",
+      "n_splits": 5,
+      "cv_acc_mean": 90.48,
+      "cv_acc_std": 0.3,
+      "cv_f1_mean": 90.46,
+      "cv_auc_mean": 96.02
+    },
+    "clf_day60_cv5": {
+      "task": "classification",
+      "model_key": "lightgbm",
+      "n_splits": 5,
+      "cv_acc_mean": 80.24,
+      "cv_acc_std": 0.62,
+      "cv_f1_mean": 80.41,
+      "cv_auc_mean": 88.28
+    },
+    "reg_no_vle_cv5": {
+      "task": "regression",
+      "model_key": "xgb_reg",
+      "n_splits": 5,
+      "cv_r2_mean": 0.217,
+      "cv_r2_std": 0.0085,
+      "cv_rmse_mean": 15.09,
+      "cv_mae_mean": 11.63
+    },
+    "reg_with_vle_cv5": {
+      "task": "regression",
+      "model_key": "xgb_reg",
+      "n_splits": 5,
+      "cv_r2_mean": 0.2724,
+      "cv_r2_std": 0.0041,
+      "cv_rmse_mean": 14.55,
+      "cv_mae_mean": 11.11
+    },
+    "reg_day60_cv5": {
+      "task": "regression",
+      "model_key": "xgb_reg",
+      "n_splits": 5,
+      "cv_r2_mean": 0.6944,
+      "cv_r2_std": 0.0061,
+      "cv_rmse_mean": 9.43,
+      "cv_mae_mean": 6.94
+    }
+  }
+}

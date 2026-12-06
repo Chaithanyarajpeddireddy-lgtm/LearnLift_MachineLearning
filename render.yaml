@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: learnlift-oulad-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "5000"
+      - key: FLASK_DEBUG
+        value: "false"
+      - key: LL_DEV
+        value: "0"
+      - key: LL_CSP_MODE
+        value: "enforce"
+      - key: LL_MAX_TRAINING
+        value: "2"
+      - key: LL_BATCH_ROW_CAP
+        value: "2000"
+      - key: PYTHONUNBUFFERED
+        value: "1"

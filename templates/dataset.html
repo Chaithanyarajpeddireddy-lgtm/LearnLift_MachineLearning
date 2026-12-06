@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Dataset Explorer — LearnLift OULAD{% endblock %}
+{% block meta_description %}Inspect OULAD relational column types, null rates, and sample records for the active course cohort.{% endblock %}
+{% block page_kicker %}Data ingestion &amp; schema inspection{% endblock %}
+{% block page_title %}Dataset explorer{% endblock %}
+
+{% block content %}
+<div class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Inspect relational column types, null rates, and sample records for the active course cohort.
+    </p>
+  </div>
+
+  <section class="ll-kpi-row" aria-label="Dataset summary metrics">
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Total enrollment rows</span>
+      <strong class="ll-stat-value">{{ '{:,}'.format(dataset_info.rows) }}</strong>
+      <span class="ll-stat-sub">Joined on composite key</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Columns</span>
+      <strong class="ll-stat-value">{{ dataset_info.columns }}</strong>
+      <span class="ll-stat-sub">Demographic and engagement attributes</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Selected course</span>
+      <strong class="ll-stat-value text-primary">{% if selected_module == 'ALL' %}All modules{% else %}Module {{ selected_module }}{% endif %}</strong>
+      <span class="ll-stat-sub">{% if selected_module == 'ALL' %}Combined OULAD modules{% else %}Filtered single module{% endif %}</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Dataset mode</span>
+      <strong class="ll-stat-value">{% if demo_mode %}Demo{% else %}Full{% endif %}</strong>
+      <span class="ll-stat-sub">{{ dataset_row_count_fmt }} total enrollments</span>
+    </div>
+  </section>
+
+  <section class="ll-card ll-stack-md">
+    <div class="ll-toolbar">
+      <div>
+        <h2 class="ll-section-title ll-mb-1">Columns and null rates</h2>
+        <p class="ll-muted">Search features and inspect data types and missingness.</p>
+      </div>
+      <div>
+        <label for="schemaSearchInput" class="sr-only">Filter schema columns</label>
+        <input id="schemaSearchInput" type="search" class="ll-input" placeholder="Search column name" />
+      </div>
+    </div>
+
+    <div class="ll-table-wrap" tabindex="0" aria-label="Schema columns and null rates">
+      <table class="ll-table has-sticky-col">
+        <thead>
+          <tr>
+            <th>Column name</th>
+            <th>#</th>
+            <th>Data type</th>
+            <th>Non-null</th>
+            <th>Missing (%)</th>
+            <th>Unique</th>
+            <th>Sample value</th>
+          </tr>
+        </thead>
+        <tbody id="schemaTableBody">
+          {% for col in dataset_info.columns_info %}
+          <tr data-col-name="{{ col.name }}">
+            <td><strong>{{ col.name }}</strong></td>
+            <td>{{ loop.index }}</td>
+            <td><code>{{ col.dtype }}</code></td>
+            <td>{{ '{:,}'.format(col.non_null) }}</td>
+            <td>
+              <div class="ll-null-bar">
+                <div class="ll-null-track" aria-hidden="true">
+                  <div class="ll-null-fill" style="width: {{ col.null_pct }}%;"></div>
+                </div>
+                <span class="{% if col.null_count > 0 %}text-warning{% else %}text-success{% endif %}">
+                  {{ col.null_count }} ({{ col.null_pct }}%)
+                </span>
+              </div>
+            </td>
+            <td>{{ col.unique_count }}</td>
+            <td><span class="ll-badge ll-badge-meta">{{ col.sample }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ll-card ll-stack-md">
+    <h2 class="ll-section-title ll-mb-0">Sample records (first 8 rows)</h2>
+    <div class="ll-table-wrap" tabindex="0" aria-label="First 8 sample records">
+      <table class="ll-table has-sticky-col">
+        <thead>
+          <tr>
+            {% if dataset_info.head_records and dataset_info.head_records[0] %}
+              {% for key in dataset_info.head_records[0].keys() %}
+              <th>{{ key }}</th>
+              {% endfor %}
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in dataset_info.head_records %}
+          <tr>
+            {% for val in row.values() %}
+            <td>{{ val }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="ll-card ll-stack-md">
+    <h2 class="ll-section-title ll-mb-0">Sample records (last 5 rows)</h2>
+    <div class="ll-table-wrap" tabindex="0" aria-label="Last 5 sample records">
+      <table class="ll-table has-sticky-col">
+        <thead>
+          <tr>
+            {% if dataset_info.tail_records and dataset_info.tail_records[0] %}
+              {% for key in dataset_info.tail_records[0].keys() %}
+              <th>{{ key }}</th>
+              {% endfor %}
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in dataset_info.tail_records %}
+          <tr>
+            {% for val in row.values() %}
+            <td>{{ val }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='js/data_pages.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

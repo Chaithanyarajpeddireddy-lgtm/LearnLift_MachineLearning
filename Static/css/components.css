@@ -1,0 +1,690 @@
+/* ==========================================================================
+   LearnLift Shared UI Components
+   Flat surfaces (--card + 1px --border), radius scale (20 / 12 / 8 / 999),
+   tabular numerals, accessible contrast, and reduced-motion friendly states.
+   ========================================================================== */
+
+/* Page Header Pattern */
+.ll-page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.ll-page-title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--foreground);
+}
+
+.ll-page-desc {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-text);
+  margin-top: var(--space-1);
+  max-width: 65ch;
+}
+
+.ll-supporting-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted-text);
+  max-width: 65ch;
+}
+
+.ll-page-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* Cards & Surfaces */
+.ll-card {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: var(--space-5);
+}
+
+.ll-card-inner {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  padding: var(--space-4);
+}
+
+/* Stats */
+.ll-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ll-stat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted-text);
+}
+
+.ll-stat-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.ll-stat-sub {
+  font-size: 12px;
+  color: var(--muted-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons */
+.ll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out),
+              opacity var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out);
+}
+
+.ll-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ll-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ll-btn-primary {
+  background-color: var(--primary-strong);
+  color: var(--primary-foreground);
+}
+
+.ll-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.ll-btn-secondary {
+  background-color: var(--background);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.ll-btn-secondary:hover:not(:disabled) {
+  background-color: var(--muted);
+}
+
+.ll-btn-sm {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 13px;
+}
+
+.ll-btn-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: ll-spin 0.7s linear infinite;
+  display: none;
+}
+
+.ll-btn.is-loading .ll-btn-spinner,
+button.is-loading .ll-btn-spinner {
+  display: inline-block;
+}
+
+@keyframes ll-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Unified Pill Badges & Risk Chips (999px pill, 12px, 4px 10px, no heavy border) */
+.ll-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--muted);
+  color: var(--muted-text);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ll-badge-category {
+  background: var(--accent);
+  color: var(--primary-link);
+}
+
+.ll-badge-meta {
+  background: var(--muted);
+  color: var(--muted-text);
+}
+
+.ll-badge.chip {
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--muted);
+  color: var(--muted-text);
+}
+
+.ll-risk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ll-risk-chip.success {
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.ll-risk-chip.warning {
+  background-color: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning-text);
+}
+
+.ll-risk-chip.danger {
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.ll-risk-chip.info {
+  background-color: var(--info-bg);
+  border-color: var(--info-border);
+  color: var(--info-text);
+}
+
+/* Segmented Control */
+.ll-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--input);
+  border: 1px solid var(--border);
+}
+
+.ll-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+}
+
+.ll-segmented-btn[aria-selected="true"],
+.ll-segmented-btn.active {
+  background-color: var(--background);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+/* Accessible Tabs */
+.ll-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.ll-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+}
+
+.ll-tab:hover {
+  color: var(--foreground);
+}
+
+.ll-tab[aria-selected="true"],
+.ll-tab.active {
+  color: var(--primary-link);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+
+/* Data Table */
+.ll-table-wrap {
+  width: 100%;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-inner);
+  background: var(--background);
+}
+
+.ll-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.ll-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--card);
+  color: var(--muted-text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.ll-table tbody td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.ll-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ll-table.has-sticky-col th:first-child,
+.ll-table.has-sticky-col td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--background);
+  border-right: 1px solid var(--border);
+}
+
+.ll-table.has-sticky-col thead th:first-child {
+  z-index: 3;
+  background: var(--card);
+}
+
+.ll-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* Toast Region & Inline Error Banner */
+.ll-toast-region {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 380px;
+  width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.ll-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.ll-toast.error {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.ll-toast.success {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+
+.ll-toast.warning {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+  color: var(--warning-text);
+}
+
+.ll-toast-msg {
+  flex: 1 1 auto;
+}
+
+.ll-toast-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: var(--radius-chip);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ll-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 13px;
+}
+
+.ll-error-banner[hidden] {
+  display: none;
+}
+
+.ll-error-banner-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Shared Multi-State Panel Pattern (idle | loading | success | error) */
+.ll-state-panel > .ll-state-idle,
+.ll-state-panel > .ll-state-loading,
+.ll-state-panel > .ll-state-success,
+.ll-state-panel > .ll-state-error {
+  display: none;
+}
+
+.ll-state-panel[data-state="idle"] > .ll-state-idle {
+  display: block;
+}
+
+.ll-state-panel[data-state="loading"] > .ll-state-loading {
+  display: block;
+}
+
+.ll-state-panel[data-state="success"] > .ll-state-success {
+  display: block;
+}
+
+.ll-state-panel[data-state="error"] > .ll-state-error {
+  display: block;
+}
+
+/* Skeleton Loader Placeholders */
+.ll-skeleton {
+  border-radius: var(--radius-inner);
+  background: var(--muted);
+  min-height: 16px;
+}
+
+.ll-skeleton-hero {
+  height: 92px;
+}
+
+.ll-skeleton-stat {
+  height: 74px;
+}
+
+.ll-skeleton-cell {
+  height: 64px;
+}
+
+.ll-skeleton-block {
+  height: 240px;
+}
+
+.ll-skeleton-grid-hero {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.ll-skeleton-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-3);
+}
+
+.ll-skeleton-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .ll-skeleton-grid-hero,
+  .ll-skeleton-matrix {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Empty State */
+.ll-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4);
+  color: var(--muted-text);
+}
+
+.ll-empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.ll-empty-desc {
+  font-size: 13px;
+  max-width: 460px;
+}
+
+/* Side Drawer */
+.ll-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 420px;
+  max-width: 100vw;
+  z-index: 70;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.ll-drawer.is-open {
+  transform: translateX(0);
+}
+
+.ll-drawer[hidden] {
+  display: none;
+}
+
+.ll-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.ll-drawer-body {
+  padding: var(--space-5);
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+/* Tooltip */
+.ll-tooltip-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Command Palette (Ctrl+K) */
+.ll-cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(15, 20, 25, 0.48);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 80px var(--space-4) var(--space-4);
+}
+
+.ll-cmd-overlay[hidden] {
+  display: none;
+}
+
+.ll-cmd-dialog {
+  width: 100%;
+  max-width: 520px;
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+
+.ll-cmd-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.ll-cmd-input {
+  flex: 1 1 auto;
+  border: none;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 14px;
+  outline: none;
+}
+
+.ll-cmd-list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ll-cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--foreground);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ll-cmd-item:hover,
+.ll-cmd-item.is-selected {
+  background: var(--accent);
+  color: var(--primary-link);
+}
+
+.ll-cmd-group {
+  font-size: 12px;
+  color: var(--muted-text);
+}
+
+@media (max-width: 768px) {
+  .ll-btn,
+  .ll-segmented-btn,
+  .ll-tab {
+    min-height: 40px;
+  }
+}

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}LearnLift — OULAD Learning Analytics{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Zero-leakage OULAD student retention, grade forecasting, study simulation, and model evaluation studio across 30 ML algorithms.{% endblock %}" />
+  <meta name="theme-color" content="#1e9df1" />
+  <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}" />
+  <meta property="og:description" content="{{ self.meta_description() }}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="{{ request.url_root.rstrip('/') }}{{ url_for('static', filename='img/social-preview.png') }}" />
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}?v={{ asset_v }}" />
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}?v={{ asset_v }}"></script>
+  <link rel="preload" as="font" type="font/woff2" href="{{ url_for('static', filename='fonts/open-sans-latin-400-normal.woff2') }}" crossorigin />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v={{ asset_v }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/shell.css') }}?v={{ asset_v }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}?v={{ asset_v }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css') }}?v={{ asset_v }}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<div class="ll-shell">
+  <div id="llBackdrop" class="ll-backdrop" hidden></div>
+
+  <aside id="llSidebar" class="ll-sidebar" aria-label="Primary navigation">
+    <div class="ll-brand">
+      <a href="/{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-brand-link">
+        <span class="ll-brand-mark" aria-hidden="true">
+          <svg class="ll-icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 3 3 6 3s6-1 6-3v-5"/></svg>
+        </span>
+        <span class="ll-brand-meta">
+          <span class="ll-brand-name">LearnLift</span>
+          <span class="ll-brand-sub">OULAD analytics</span>
+        </span>
+      </a>
+      <button id="llDrawerClose" type="button" class="ll-drawer-close" aria-label="Close navigation menu">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <nav class="ll-nav" aria-label="Sections">
+      <div class="ll-nav-group-label">Data pipeline</div>
+
+      <a href="/{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/' %}active{% endif %}" {% if request.path == '/' %}aria-current="page"{% endif %} title="Overview">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        <span class="ll-nav-label">Overview</span>
+      </a>
+
+      <a href="/dataset{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/dataset' %}active{% endif %}" {% if request.path == '/dataset' %}aria-current="page"{% endif %} title="Dataset explorer">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+        <span class="ll-nav-label">Dataset explorer</span>
+      </a>
+
+      <a href="/preprocessing{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/preprocessing' %}active{% endif %}" {% if request.path == '/preprocessing' %}aria-current="page"{% endif %} title="Pre-processing">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="ll-nav-label">Pre-processing</span>
+      </a>
+
+      <a href="/eda{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/eda' %}active{% endif %}" {% if request.path == '/eda' %}aria-current="page"{% endif %} title="EDA analytics">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="ll-nav-label">EDA analytics</span>
+      </a>
+
+      <a href="/visualization{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/visualization' %}active{% endif %}" {% if request.path == '/visualization' %}aria-current="page"{% endif %} title="Visualizations">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span class="ll-nav-label">Visualizations</span>
+      </a>
+
+      <div class="ll-nav-group-label">Models</div>
+
+      <a href="/supervised{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path in ['/supervised', '/models'] %}active{% endif %}" {% if request.path in ['/supervised', '/models'] %}aria-current="page"{% endif %} title="Supervised">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><circle cx="12" cy="12" r="4"/></svg>
+        <span class="ll-nav-label">Supervised</span>
+        {% if classification_count is defined and regression_count is defined %}
+        <span class="ll-nav-count">{{ classification_count + regression_count }}</span>
+        {% endif %}
+      </a>
+
+      <a href="/unsupervised{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/unsupervised' %}active{% endif %}" {% if request.path == '/unsupervised' %}aria-current="page"{% endif %} title="Unsupervised">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="17.5" cy="7.5" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="m9.5 9 2.5 5.5"/><path d="m14.5 9-2.5 5.5"/></svg>
+        <span class="ll-nav-label">Unsupervised</span>
+      </a>
+
+      <a href="/playground{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/playground' %}active{% endif %}" {% if request.path == '/playground' %}aria-current="page"{% endif %} title="Tuning playground">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg>
+        <span class="ll-nav-label">Tuning playground</span>
+      </a>
+
+      <a href="/analytics{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/analytics' %}active{% endif %}" {% if request.path == '/analytics' %}aria-current="page"{% endif %} title="Leaderboard">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span class="ll-nav-label">Leaderboard</span>
+      </a>
+
+      <div class="ll-nav-group-label">Student tools</div>
+
+      <a href="/simulator" class="ll-nav-item {% if request.path == '/simulator' %}active{% endif %}" {% if request.path == '/simulator' %}aria-current="page"{% endif %} title="Study simulator">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <span class="ll-nav-label">Study simulator</span>
+      </a>
+
+      <a href="/predict" class="ll-nav-item {% if request.path == '/predict' %}active{% endif %}" {% if request.path == '/predict' %}aria-current="page"{% endif %} title="Risk predictor">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span class="ll-nav-label">Risk predictor</span>
+      </a>
+
+      <a href="/batch{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/batch' %}active{% endif %}" {% if request.path == '/batch' %}aria-current="page"{% endif %} title="Cohort analyzer">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="ll-nav-label">Cohort analyzer</span>
+      </a>
+    </nav>
+
+    <div class="ll-sidebar-foot">
+      <a href="/about" class="ll-nav-item {% if request.path == '/about' %}active{% endif %}" {% if request.path == '/about' %}aria-current="page"{% endif %} title="About &amp; methodology">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span class="ll-nav-label">About &amp; methodology</span>
+      </a>
+      <button id="llCmdTrigger" type="button" class="ll-kbd-hint-btn" title="Quick jump (Ctrl+K)">
+        <span class="ll-kbd-hint-label">
+          <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="ll-kbd-text">Quick jump</span>
+        </span>
+        <kbd class="ll-kbd">Ctrl+K</kbd>
+      </button>
+    </div>
+  </aside>
+
+  <div class="ll-workspace">
+    <header class="ll-topbar">
+      <div class="ll-topbar-left">
+        <button id="llMenuToggle" type="button" class="ll-hamburger" aria-label="Open navigation menu" aria-controls="llSidebar" aria-expanded="false">
+          <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+        <div class="ll-topbar-titles">
+          <h1 class="ll-topbar-title">{% block page_title %}Overview dashboard{% endblock %}</h1>
+          <p class="ll-topbar-desc">{% block page_kicker %}Open University learning analytics{% endblock %}</p>
+        </div>
+      </div>
+
+      <div class="ll-topbar-right">
+        <div class="ll-source-wrap">
+          <button id="llSourceChip" type="button" class="ll-source-chip {% if demo_mode %}is-demo{% endif %}" aria-expanded="false" aria-controls="llSourcePopover">
+            <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span>{% if demo_mode %}Demo data, {{ dataset_row_count_fmt }} rows{% else %}Full OULAD, {{ dataset_row_count_fmt }} rows{% endif %}</span>
+          </button>
+          <div id="llSourcePopover" class="ll-popover" role="region" aria-label="Dataset source details" hidden>
+            <div class="ll-popover-title">{% if demo_mode %}Compact demo dataset active{% else %}Full OULAD dataset active{% endif %}</div>
+            <p class="ll-popover-body">
+              {% if demo_mode %}
+              Interactive pages are running on the built-in {{ dataset_row_count_fmt }}-row sample because full OULAD CSVs are not mounted locally. Full {{ benchmark_rows_fmt }}-enrollment benchmarks are read separately from <code>artifacts/metrics.json</code>.
+              {% else %}
+              All pages and evaluations are reading directly from the mounted {{ dataset_row_count_fmt }}-enrollment OULAD CSVs and pre-aggregated VLE clickstream table.
+              {% endif %}
+            </p>
+          </div>
+        </div>
+
+        {% set uses_module_param = request.path not in ['/simulator', '/predict'] %}
+        {% if uses_module_param %}
+        <div class="ll-module-control">
+          <label for="globalModuleSelect" class="sr-only">Filter by course module</label>
+          <select id="globalModuleSelect" class="ll-module-select" aria-label="Course module filter">
+            {% for mod in available_modules %}
+            <option value="{{ mod.id }}" {% if mod.id == selected_module %}selected{% endif %}>
+              {% if mod.id == 'ALL' %}All modules{% else %}Module {{ mod.id }}{% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+
+        <button id="themeToggle" type="button" class="ll-theme-btn" aria-pressed="false" aria-label="Switch theme">
+          <span class="ll-theme-icon" aria-hidden="true"></span>
+          <span class="ll-theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="ll-main" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<div id="llToastRegion" class="ll-toast-region" aria-live="polite" aria-atomic="true"></div>
+
+<div id="llCmdOverlay" class="ll-cmd-overlay" hidden>
+  <div class="ll-cmd-dialog" role="dialog" aria-modal="true" aria-label="Quick navigation">
+    <div class="ll-cmd-search">
+      <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="llCmdInput" class="ll-cmd-input" type="text" placeholder="Jump to page or model view" autocomplete="off" />
+      <kbd class="ll-kbd">Esc</kbd>
+    </div>
+    <div id="llCmdList" class="ll-cmd-list"></div>
+  </div>
+</div>
+
+<script id="globalContextJson" type="application/json">{{ {'module': selected_module}|tojson }}</script>
+<script defer src="{{ url_for('static', filename='js/app.js') }}?v={{ asset_v }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

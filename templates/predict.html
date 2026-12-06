@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Risk Predictor — LearnLift OULAD{% endblock %}
+{% block meta_description %}Score weighted assessment grade, completion probability, and TreeSHAP prediction drivers for one student enrollment.{% endblock %}
+{% block page_kicker %}Single-student early intervention{% endblock %}
+{% block page_title %}Risk predictor{% endblock %}
+
+{% block content %}
+<div class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Estimate weighted assessment score, completion probability, and TreeSHAP prediction drivers for one enrollment profile.
+    </p>
+  </div>
+
+  <div class="ll-two-col">
+    <form id="predictionForm" class="ll-card ll-stack-md">
+      <section class="ll-stack-sm">
+        <h2 class="ll-section-title ll-mb-1">1. Background</h2>
+        <div class="ll-form-grid">
+          <div class="ll-field">
+            <label for="highest_education">Prior education</label>
+            <select id="highest_education" name="highest_education">
+              <option value="HE Qualification">HE Qualification</option>
+              <option value="A Level or Equivalent" selected>A Level or Equivalent</option>
+              <option value="Lower Than A Level">Lower Than A Level</option>
+              <option value="Post Graduate Qualification">Post Graduate Qualification</option>
+              <option value="No Formal quals">No Formal quals</option>
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="imd_band">IMD band</label>
+            <select id="imd_band" name="imd_band">
+              <option value="90-100%">90-100%</option>
+              <option value="70-80%">70-80%</option>
+              <option value="50-60%" selected>50-60%</option>
+              <option value="30-40%">30-40%</option>
+              <option value="0-10%">0-10%</option>
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="age_band">Age bracket</label>
+            <select id="age_band" name="age_band">
+              <option value="0-35" selected>0-35</option>
+              <option value="35-55">35-55</option>
+              <option value="55&lt;=">55&lt;=</option>
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              <option value="M" selected>M</option>
+              <option value="F">F</option>
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="disability">Declared disability</label>
+            <select id="disability" name="disability">
+              <option value="N" selected>No (N)</option>
+              <option value="Y">Yes (Y)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="ll-stack-sm">
+        <h2 class="ll-section-title ll-mb-1">2. Enrollment</h2>
+        <div class="ll-form-grid">
+          <div class="ll-field">
+            <label for="code_module">Course module</label>
+            <select id="code_module" name="code_module">
+              {% for mod in available_modules if mod.id != 'ALL' %}
+              <option value="{{ mod.id }}" {% if mod.id == 'BBB' %}selected{% endif %}>{{ mod.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="ll-field">
+            <label for="studied_credits">Enrolled credits</label>
+            <input type="number" id="studied_credits" name="studied_credits" value="60" min="30" max="360" step="30" required />
+          </div>
+
+          <div class="ll-field">
+            <label for="num_of_prev_attempts">Previous attempts</label>
+            <input type="number" id="num_of_prev_attempts" name="num_of_prev_attempts" value="0" min="0" max="6" required />
+          </div>
+        </div>
+      </section>
+
+      <section class="ll-stack-sm">
+        <h2 class="ll-section-title ll-mb-1">3. Engagement</h2>
+        <div class="ll-form-grid">
+          <div class="ll-field">
+            <label for="assessments_submitted">Assessments submitted</label>
+            <input type="number" id="assessments_submitted" name="assessments_submitted" value="4" min="0" max="12" required />
+          </div>
+
+          <div class="ll-field">
+            <label for="registration_lead_time">Days registered before start</label>
+            <input type="number" id="registration_lead_time" name="registration_lead_time" value="45" min="0" max="300" required />
+          </div>
+        </div>
+      </section>
+
+      <div>
+        <button type="submit" class="ll-btn ll-btn-primary" id="predictBtn">
+          <span>Run assessment</span>
+        </button>
+      </div>
+    </form>
+
+    <aside class="ll-sticky-aside">
+      <div id="resultCard" class="ll-card ll-state-panel" data-state="loading" aria-live="polite" aria-busy="true">
+        <div class="ll-state-loading ll-stack-md">
+          <div class="ll-row-gap">
+            <span class="ll-spinner" aria-hidden="true"></span>
+            <strong>Scoring student profile</strong>
+          </div>
+          <div class="ll-skeleton ll-skeleton-hero"></div>
+          <div class="ll-skeleton ll-skeleton-stat"></div>
+          <div class="ll-skeleton ll-skeleton-stat"></div>
+        </div>
+
+        <div class="ll-state-error">
+          <div class="ll-empty">
+            <div class="ll-empty-title">Prediction failed</div>
+            <p id="predictErrorMsg" class="ll-supporting-text">Could not evaluate student profile.</p>
+            <button id="retryPredictBtn" type="button" class="ll-btn ll-btn-secondary ll-mt-2">Retry</button>
+          </div>
+        </div>
+
+        <div class="ll-state-success ll-stack-md">
+          <div class="ll-toolbar">
+            <div>
+              <span class="ll-stat-label">Predicted weighted grade</span>
+              <div class="ll-hero-metric-val" id="predScore">--.-%</div>
+            </div>
+            <span id="predRisk" class="ll-risk-chip">Evaluating</span>
+          </div>
+
+          <div class="ll-card-inner">
+            <div class="detail-row">
+              <span>Pass probability</span>
+              <strong id="predPassHero">--%</strong>
+            </div>
+            <div class="detail-row ll-mt-3">
+              <span>Dropout / fail risk</span>
+              <strong id="predFailProb">--%</strong>
+            </div>
+
+            <div class="ll-risk-scale" aria-label="Pass probability threshold scale">
+              <div class="ll-risk-track">
+                <div class="ll-risk-marker ll-risk-marker-50" title="50% borderline threshold"></div>
+                <div class="ll-risk-marker ll-risk-marker-75" title="75% on-track threshold"></div>
+                <div id="predRiskThumb" class="ll-risk-thumb"></div>
+              </div>
+              <div class="ll-risk-ticks">
+                <span>0% Needs support</span>
+                <span>50% Borderline</span>
+                <span>75% On track</span>
+                <span>100%</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="shapExplainSection" class="ll-stack-sm" hidden>
+            <strong class="ll-stat-label">Top prediction drivers (TreeSHAP log-odds contribution)</strong>
+            <div id="shapDriversList" class="ll-stack-sm"></div>
+          </div>
+
+          <div class="ll-card-inner">
+            <strong class="ll-stat-label">Recommended action</strong>
+            <p id="predAdviceText" class="ll-supporting-text ll-mt-3">Evaluating student profile...</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='js/predictor.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Server Error — LearnLift OULAD{% endblock %}
+{% block page_title %}Unexpected server error{% endblock %}
+{% block page_kicker %}HTTP 500{% endblock %}
+{% block meta_description %}An unexpected server error occurred while handling the request.{% endblock %}
+
+{% block content %}
+<section class="ll-card ll-empty">
+  <span class="ll-badge ll-badge-meta">500 Internal Server Error</span>
+  <h2 class="ll-section-title ll-mt-3">Something went wrong on the server</h2>
+  <p class="ll-supporting-text">
+    {% if error_id %}
+    Reference error ID: <code>{{ error_id }}</code>. Return to the dashboard or retry the operation.
+    {% else %}
+    An unexpected error occurred while processing this request. Return to the overview dashboard and try again.
+    {% endif %}
+  </p>
+  <div class="ll-row-gap ll-mt-3">
+    <a href="/" class="ll-btn ll-btn-primary">Return to overview</a>
+  </div>
+</section>
+{% endblock %}

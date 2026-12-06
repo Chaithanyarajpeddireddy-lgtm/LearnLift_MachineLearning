@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+{% block title %}Supervised Learning — LearnLift OULAD{% endblock %}
+{% block meta_description %}Evaluate 12 classifiers and 12 regressors on student-grouped OULAD splits with Day-60 early-warning toggle and confusion matrices.{% endblock %}
+{% block page_kicker %}Holdout model evaluation{% endblock %}
+{% block page_title %}Supervised models ({{ classification_count + regression_count }}){% endblock %}
+
+{% block content %}
+<div id="supervisedRoot" class="ll-stack-lg" data-model-type="{{ model_type }}" data-selected-model="{{ selected_model }}">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Train any classifier ({{ classification_count }}) or regressor ({{ regression_count }}) on student-grouped OULAD splits.
+    </p>
+  </div>
+
+  <div class="ll-supervised-layout">
+    <aside class="ll-model-rail" aria-label="Algorithm selector">
+      <div class="ll-segmented" role="tablist" aria-label="Supervised task">
+        <button type="button" class="ll-segmented-btn" role="tab" data-paradigm="classification" aria-selected="{{ 'true' if model_type == 'classification' else 'false' }}">
+          Classification ({{ classification_count }})
+        </button>
+        <button type="button" class="ll-segmented-btn" role="tab" data-paradigm="regression" aria-selected="{{ 'true' if model_type == 'regression' else 'false' }}">
+          Regression ({{ regression_count }})
+        </button>
+      </div>
+
+      <div>
+        <label for="modelSearchInput" class="sr-only">Filter models</label>
+        <input id="modelSearchInput" type="search" class="ll-input ll-w-full" placeholder="Filter models" />
+      </div>
+
+      <div id="modelGroupList" class="ll-model-list" role="radiogroup" aria-label="Models grouped by family"></div>
+    </aside>
+
+    <div class="ll-stack-md">
+      <div class="ll-sticky-controls">
+        <div>
+          <span class="ll-badge ll-badge-category" id="activeModelType">
+            {% if model_type == 'classification' %}{{ classification_models[selected_model].type }}{% else %}{{ regression_models[selected_model].type }}{% endif %}
+          </span>
+          <h2 id="activeModelName" class="ll-section-title ll-mt-3 ll-mb-1">
+            {% if model_type == 'classification' %}{{ classification_models[selected_model].name }}{% else %}{{ regression_models[selected_model].name }}{% endif %}
+          </h2>
+          <p id="activeModelDesc" class="ll-supporting-text">
+            {% if model_type == 'classification' %}{{ classification_models[selected_model].desc }}{% else %}{{ regression_models[selected_model].desc }}{% endif %}
+          </p>
+        </div>
+
+        <div class="ll-row-gap">
+          <label class="ll-badge ll-badge-meta ll-pointer">
+            <input type="checkbox" id="earlyWarningToggle" {% if early_warning %}checked{% endif %} />
+            <span>Early-warning (Day 60)</span>
+          </label>
+
+          <div>
+            <label for="testSplitSelect" class="sr-only">Holdout split</label>
+            <select id="testSplitSelect" class="ll-input">
+              <option value="0.2" selected>20% holdout</option>
+              <option value="0.25">25% holdout</option>
+              <option value="0.3">30% holdout</option>
+              <option value="0.15">15% holdout</option>
+            </select>
+          </div>
+
+          <button id="runSupervisedBtn" type="button" class="ll-btn ll-btn-primary">
+            <span>Run model</span>
+          </button>
+
+          <button id="pinCompareBtn" type="button" class="ll-btn ll-btn-secondary" {% if not model_result %}disabled{% endif %}>
+            <span>Pin to compare</span>
+          </button>
+        </div>
+      </div>
+
+      <section id="resultsCard" class="ll-card ll-state-panel" data-state="{{ 'success' if model_result else 'idle' }}" aria-live="polite" aria-busy="false">
+        <div id="placeholderState" class="ll-state-idle ll-empty">
+          <p class="ll-supporting-text">Choose a model, then select Run model.</p>
+        </div>
+
+        <div id="loadingState" class="ll-state-loading">
+          <div class="ll-toolbar ll-mb-3">
+            <div class="ll-row-gap">
+              <span class="ll-spinner" aria-hidden="true"></span>
+              <strong>Training <span id="loadingModelName"></span></strong>
+            </div>
+            <span id="loadingElapsed" class="ll-badge ll-badge-meta ll-tabular-nums">0 s</span>
+          </div>
+          <div class="ll-skeleton-grid-hero">
+            <div class="ll-skeleton ll-skeleton-hero"></div>
+            <div class="ll-skeleton-stats">
+              <div class="ll-skeleton ll-skeleton-stat"></div>
+              <div class="ll-skeleton ll-skeleton-stat"></div>
+              <div class="ll-skeleton ll-skeleton-stat"></div>
+              <div class="ll-skeleton ll-skeleton-stat"></div>
+            </div>
+          </div>
+          <div class="ll-skeleton-matrix">
+            <div class="ll-skeleton ll-skeleton-cell"></div>
+            <div class="ll-skeleton ll-skeleton-cell"></div>
+            <div class="ll-skeleton ll-skeleton-cell"></div>
+            <div class="ll-skeleton ll-skeleton-cell"></div>
+          </div>
+        </div>
+
+        <div id="errorState" class="ll-state-error">
+          <div class="ll-empty">
+            <div class="ll-empty-title">Model run failed</div>
+            <p id="supervisedErrorMsg" class="ll-supporting-text">Could not finish training on the active holdout split.</p>
+            <button id="retrySupervisedBtn" type="button" class="ll-btn ll-btn-secondary ll-mt-2">Retry</button>
+          </div>
+        </div>
+
+        <div id="populatedState" class="ll-state-success">
+          <div class="ll-toolbar ll-mb-3">
+            <h2 class="ll-section-title ll-mb-0">Results</h2>
+            <div class="ll-row-gap">
+              <span id="resCachedBadge" class="ll-badge ll-badge-meta" hidden>Last run</span>
+              <span class="ll-badge ll-badge-meta ll-tabular-nums" id="resFitTime">{{ (model_result.fit_time_ms|string + ' ms') if model_result else '--' }}</span>
+              <span class="ll-badge ll-badge-meta ll-tabular-nums" id="resSplit">{{ ('Train ' + ('{:,}'.format(model_result.train_samples)) + ' / Test ' + ('{:,}'.format(model_result.test_samples))) if model_result else '--' }}</span>
+              <span id="resEwBadge" class="ll-badge ll-badge-meta" {% if not (model_result and model_result.early_warning) %}hidden{% endif %}>Early-warning (Day 60)</span>
+            </div>
+          </div>
+
+          <div id="classificationResults" {% if model_type != 'classification' %}hidden{% endif %}>
+            <div class="ll-hero-metric-row">
+              <div class="ll-hero-metric-card">
+                <span class="ll-stat-label">Primary ROC-AUC</span>
+                <strong class="ll-hero-metric-val" id="resAucHero">{{ model_result.auc if model_result else '--' }}%</strong>
+                <span class="ll-stat-sub">Holdout discrimination</span>
+              </div>
+
+              <div class="ll-secondary-metrics">
+                <div class="ll-card-inner ll-stat">
+                  <span class="ll-stat-label">Accuracy</span>
+                  <strong class="ll-stat-value" id="resAcc">{{ model_result.acc if model_result else '--' }}%</strong>
+                </div>
+                <div class="ll-card-inner ll-stat">
+                  <span class="ll-stat-label">F1-score</span>
+                  <strong class="ll-stat-value" id="resF1">{{ model_result.f1 if model_result else '--' }}%</strong>
+                </div>
+                <div class="ll-card-inner ll-stat">
+                  <span class="ll-stat-label">Precision</span>
+                  <strong class="ll-stat-value" id="resPrec">{{ model_result.prec if model_result else '--' }}%</strong>
+                </div>
+                <div class="ll-card-inner ll-stat">
+                  <span class="ll-stat-label">Recall</span>
+                  <strong class="ll-stat-value" id="resRec">{{ model_result.rec if model_result else '--' }}%</strong>
+                </div>
+                <div class="ll-card-inner ll-stat">
+                  <span class="ll-stat-label">Specificity</span>
+                  <strong class="ll-stat-value" id="resSpec">{{ model_result.spec if model_result else '--' }}%</strong>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="ll-section-title ll-mt-4">Confusion matrix (<span id="resCmTotal">{{ model_result.test_samples if model_result else '--' }}</span> holdout rows)</h3>
+            <div class="ll-table-wrap" tabindex="0" aria-label="Confusion matrix">
+              <table class="ll-cm-matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">Actual \ Predicted</th>
+                    <th scope="col">Predicted Fail / Withdrawn (0)</th>
+                    <th scope="col">Predicted Pass / Distinction (1)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Actual Fail / Withdrawn (0)</th>
+                    <td class="ll-cm-good">
+                      <span class="ll-cm-big" id="resTn">0</span>
+                      <span>TN (<span id="resTnPct">0%</span>)</span>
+                    </td>
+                    <td class="ll-cm-err">
+                      <span class="ll-cm-big" id="resFp">0</span>
+                      <span>FP (<span id="resFpPct">0%</span>)</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Actual Pass / Distinction (1)</th>
+                    <td class="ll-cm-err">
+                      <span class="ll-cm-big" id="resFn">0</span>
+                      <span>FN (<span id="resFnPct">0%</span>)</span>
+                    </td>
+                    <td class="ll-cm-good">
+                      <span class="ll-cm-big" id="resTp">0</span>
+                      <span>TP (<span id="resTpPct">0%</span>)</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details id="treeRulesSection" class="ll-collapsible" {% if not (model_result and model_result.tree_rules) %}hidden{% endif %}>
+              <summary>Decision tree splitting rules</summary>
+              <pre class="ll-code-block" id="resTreeRules">{{ model_result.tree_rules if model_result and model_result.tree_rules else '' }}</pre>
+            </details>
+          </div>
+
+          <div id="regressionResults" {% if model_type != 'regression' %}hidden{% endif %}>
+            <div class="ll-hero-metric-row">
+              <div class="ll-hero-metric-card">
+                <span class="ll-stat-label">Primary R² score</span>
+                <strong class="ll-hero-metric-val" id="resR2Hero">{{ model_result.r2 if model_result else '--' }}</strong>
+                <span class="ll-stat-sub">Variance explained</span>
+              </div>
+
+              <div class="ll-secondary-metrics">
+                <div class="ll-card-inner ll-stat">
+                  <span class="ll-stat-label">RMSE</span>
+                  <strong class="ll-stat-value" id="resRmse">{{ model_result.rmse if model_result else '--' }}%</strong>
+                </div>
+                <div class="ll-card-inner ll-stat">
+                  <span class="ll-stat-label">MAE</span>
+                  <strong class="ll-stat-value" id="resMae">{{ model_result.mae if model_result else '--' }}%</strong>
+                </div>
+                <div class="ll-card-inner ll-stat">
+                  <span class="ll-stat-label">MSE</span>
+                  <strong class="ll-stat-value" id="resMse">{{ model_result.mse if model_result else '--' }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <details id="coefficientsSection" class="ll-collapsible" {% if not (model_result and model_result.top_coefficients) %}hidden{% endif %}>
+              <summary>Standardized feature impact weights</summary>
+              <div class="feature-grid ll-mt-3" id="resCoeffGrid"></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="pinnedComparePanel" class="ll-card" hidden aria-label="Pinned run comparisons">
+        <h2 class="ll-section-title">Pinned run comparison (session)</h2>
+        <div class="ll-table-wrap" tabindex="0" aria-label="Pinned run comparison table">
+          <table class="ll-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Task</th>
+                <th>Cutoff</th>
+                <th>Split</th>
+                <th>Primary 1</th>
+                <th>Metric 2</th>
+                <th>Metric 3</th>
+                <th>Fit time</th>
+              </tr>
+            </thead>
+            <tbody id="pinnedCompareBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script id="clsRegistryJson" type="application/json">{
+{%- for k, m in classification_models.items() -%}
+  {{ k|tojson }}: {{ {'name': m.name, 'desc': m.desc, 'type': m.type}|tojson }}{% if not loop.last %},{% endif %}
+{%- endfor -%}
+}</script>
+<script id="regRegistryJson" type="application/json">{
+{%- for k, m in regression_models.items() -%}
+  {{ k|tojson }}: {{ {'name': m.name, 'desc': m.desc, 'type': m.type}|tojson }}{% if not loop.last %},{% endif %}
+{%- endfor -%}
+}</script>
+{% if model_result %}
+<script id="initialResultJson" type="application/json">{{ {
+  'key': model_result.key, 'name': model_result.name, 'desc': model_result.desc, 'type': model_result.type,
+  'early_warning': model_result.early_warning, 'fit_time_ms': model_result.fit_time_ms,
+  'train_samples': model_result.train_samples, 'test_samples': model_result.test_samples,
+  'acc': model_result.get('acc'), 'prec': model_result.get('prec'), 'rec': model_result.get('rec'),
+  'f1': model_result.get('f1'), 'spec': model_result.get('spec'), 'auc': model_result.get('auc'),
+  'tn': model_result.get('tn'), 'fp': model_result.get('fp'), 'fn': model_result.get('fn'), 'tp': model_result.get('tp'),
+  'tree_rules': model_result.get('tree_rules'),
+  'r2': model_result.get('r2'), 'mse': model_result.get('mse'), 'rmse': model_result.get('rmse'), 'mae': model_result.get('mae'),
+  'top_coefficients': model_result.get('top_coefficients')
+}|tojson }}</script>
+{% else %}
+<script id="initialResultJson" type="application/json">null</script>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='js/supervised.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

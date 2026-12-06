@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use LearnLift in research or coursework, please cite both this software and the Open University Learning Analytics Dataset (OULAD)."
+title: "LearnLift: Open University Learning Analytics & Predictive ML Studio"
+version: 1.0.0
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/Chaithanyarajpeddireddy-lgtm/LearnLift_MachineLearning"
+authors:
+  - family-names: "Peddireddy"
+    given-names: "Chaithanya Raj"
+  - family-names: "G."
+    given-names: "Narayana"
+references:
+  - type: article
+    title: "Open University Learning Analytics dataset"
+    authors:
+      - family-names: "Kuzilek"
+        given-names: "Jakub"
+      - family-names: "Hlosta"
+        given-names: "Martin"
+      - family-names: "Zdrahal"
+        given-names: "Zdenek"
+    journal: "Scientific Data"
+    volume: 4
+    year: 2017
+    doi: "10.1038/sdata.2017.171"

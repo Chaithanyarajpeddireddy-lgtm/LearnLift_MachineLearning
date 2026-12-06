@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Tuning Playground — LearnLift OULAD{% endblock %}
+{% block meta_description %}Tune Decision Trees, Random Forests, Gradient Boosting, KNN, and Logistic Regression hyperparameters with validation sweeps.{% endblock %}
+{% block page_kicker %}Hyperparameter complexity lab{% endblock %}
+{% block page_title %}Tuning playground{% endblock %}
+
+{% block content %}
+<div id="playgroundRoot" class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Adjust model complexity and regularization, then run an explicit fit or parameter sweep to diagnose generalization gaps.
+    </p>
+    <div class="ll-page-actions">
+      <button id="sweepBtn" type="button" class="ll-btn ll-btn-secondary">
+        <span>Run validation curve</span>
+      </button>
+      <button id="trainBtn" type="button" class="ll-btn ll-btn-primary">
+        <span>Run model</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="ll-two-col">
+    <section class="ll-card ll-stack-md">
+      <h2 class="ll-section-title ll-mb-0">Estimator and parameters</h2>
+
+      <div class="ll-field">
+        <label for="algorithmSelect">Base estimator family</label>
+        <select id="algorithmSelect">
+          <option value="dt" selected>Decision Tree Classifier</option>
+          <option value="rf">Random Forest (Ensemble Bagging)</option>
+          <option value="gb">Gradient Boosting Classifier</option>
+          <option value="knn">K-Nearest Neighbors (KNN)</option>
+          <option value="lr">Logistic Regression (L2)</option>
+        </select>
+      </div>
+
+      <div id="params_dt" class="ll-stack-sm">
+        <div class="ll-slider-card">
+          <div class="ll-slider-top">
+            <label for="dt_depth"><strong>Max tree depth (<code>max_depth</code>)</strong></label>
+            <strong id="val_dt_depth" class="ll-badge">5</strong>
+          </div>
+          <input type="range" id="dt_depth" min="1" max="25" step="1" value="5" />
+          <p class="ll-supporting-text ll-mt-3">Higher depths let the tree memorize training partitions.</p>
+        </div>
+
+        <div class="ll-field">
+          <label for="dt_criterion">Split impurity criterion</label>
+          <select id="dt_criterion">
+            <option value="gini" selected>Gini impurity (CART)</option>
+            <option value="entropy">Entropy (information gain)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="params_rf" class="ll-stack-sm" hidden>
+        <div class="ll-slider-card">
+          <div class="ll-slider-top">
+            <label for="rf_est"><strong>Number of estimators (<code>n_estimators</code>)</strong></label>
+            <strong id="val_rf_est" class="ll-badge">50</strong>
+          </div>
+          <input type="range" id="rf_est" min="10" max="200" step="10" value="50" />
+        </div>
+
+        <div class="ll-slider-card">
+          <div class="ll-slider-top">
+            <label for="rf_depth"><strong>Max tree depth (<code>max_depth</code>)</strong></label>
+            <strong id="val_rf_depth" class="ll-badge">8</strong>
+          </div>
+          <input type="range" id="rf_depth" min="2" max="20" step="1" value="8" />
+        </div>
+      </div>
+
+      <div id="params_gb" class="ll-stack-sm" hidden>
+        <div class="ll-slider-card">
+          <div class="ll-slider-top">
+            <label for="gb_est"><strong>Boosting stages (<code>n_estimators</code>)</strong></label>
+            <strong id="val_gb_est" class="ll-badge">50</strong>
+          </div>
+          <input type="range" id="gb_est" min="10" max="150" step="10" value="50" />
+        </div>
+
+        <div class="ll-slider-card">
+          <div class="ll-slider-top">
+            <label for="gb_lr"><strong>Learning rate (<code>learning_rate</code>)</strong></label>
+            <strong id="val_gb_lr" class="ll-badge">0.10</strong>
+          </div>
+          <input type="range" id="gb_lr" min="0.01" max="0.50" step="0.01" value="0.10" />
+        </div>
+      </div>
+
+      <div id="params_knn" class="ll-stack-sm" hidden>
+        <div class="ll-slider-card">
+          <div class="ll-slider-top">
+            <label for="knn_k"><strong>Neighbors (<code>n_neighbors</code>, <em>k</em>)</strong></label>
+            <strong id="val_knn_k" class="ll-badge">5</strong>
+          </div>
+          <input type="range" id="knn_k" min="1" max="25" step="1" value="5" />
+          <p class="ll-supporting-text ll-mt-3">Small <em>k</em> is sensitive to noise; large <em>k</em> smooths boundaries.</p>
+        </div>
+      </div>
+
+      <div id="params_lr" class="ll-stack-sm" hidden>
+        <div class="ll-slider-card">
+          <div class="ll-slider-top">
+            <label for="lr_c"><strong>Inverse regularization strength (<code>C</code>)</strong></label>
+            <strong id="val_lr_c" class="ll-badge">1.0</strong>
+          </div>
+          <input type="range" id="lr_c" min="0.01" max="5.0" step="0.05" value="1.0" />
+        </div>
+      </div>
+    </section>
+
+    <div class="ll-stack-md">
+      <section class="ll-card ll-state-panel" id="tuneResultCard" data-state="idle" aria-live="polite" aria-busy="false">
+        <div id="tuneEmptyState" class="ll-state-idle ll-empty">
+          <p class="ll-supporting-text">
+            Select a model family and hyperparameters on the left, then select Run model in the header.
+          </p>
+        </div>
+
+        <div id="tuneLoadingState" class="ll-state-loading">
+          <div class="ll-toolbar ll-mb-3">
+            <div class="ll-row-gap">
+              <span class="ll-spinner" aria-hidden="true"></span>
+              <strong>Fitting <span id="tuneLoadingName">estimator</span></strong>
+            </div>
+            <span id="tuneLoadingElapsed" class="ll-badge ll-badge-meta ll-tabular-nums">0 s</span>
+          </div>
+          <div class="ll-skeleton-matrix ll-mb-3">
+            <div class="ll-skeleton ll-skeleton-stat"></div>
+            <div class="ll-skeleton ll-skeleton-stat"></div>
+            <div class="ll-skeleton ll-skeleton-stat"></div>
+            <div class="ll-skeleton ll-skeleton-stat"></div>
+          </div>
+          <div class="ll-skeleton-matrix">
+            <div class="ll-skeleton ll-skeleton-cell"></div>
+            <div class="ll-skeleton ll-skeleton-cell"></div>
+            <div class="ll-skeleton ll-skeleton-cell"></div>
+            <div class="ll-skeleton ll-skeleton-cell"></div>
+          </div>
+        </div>
+
+        <div id="tuneErrorState" class="ll-state-error">
+          <div class="ll-empty">
+            <div class="ll-empty-title">Model fit failed</div>
+            <p id="tuneErrorMsg" class="ll-supporting-text">Tuning request failed.</p>
+            <button id="tuneRetryBtn" type="button" class="ll-btn ll-btn-secondary ll-mt-2">Retry</button>
+          </div>
+        </div>
+
+        <div id="tunePopulatedState" class="ll-state-success">
+          <div class="diagnosis-banner success" id="diagBanner">
+            <div class="diag-icon" id="diagIcon" aria-hidden="true"></div>
+            <div class="diag-content">
+              <strong id="diagTitle">Generalization diagnostic</strong>
+              <p id="diagText">--</p>
+            </div>
+          </div>
+
+          <div class="ll-grid-2 ll-mt-3">
+            <div class="ll-card-inner ll-stat">
+              <span class="ll-stat-label">Training accuracy</span>
+              <strong class="ll-stat-value text-primary" id="metricTrainAcc">--%</strong>
+              <span class="ll-stat-sub" id="metricTrainSub">Training partition</span>
+            </div>
+            <div class="ll-card-inner ll-stat">
+              <span class="ll-stat-label">Holdout test accuracy</span>
+              <strong class="ll-stat-value text-success" id="metricTestAcc">--%</strong>
+              <span class="ll-stat-sub" id="metricTestSub">Holdout partition</span>
+            </div>
+            <div class="ll-card-inner ll-stat">
+              <span class="ll-stat-label">Generalization gap</span>
+              <strong class="ll-stat-value" id="metricGap">--%</strong>
+              <span class="ll-stat-sub">Train accuracy minus test accuracy</span>
+            </div>
+            <div class="ll-card-inner ll-stat">
+              <span class="ll-stat-label">Fit duration</span>
+              <strong class="ll-stat-value text-warning" id="metricFitTime">-- ms</strong>
+              <span class="ll-stat-sub">Student-grouped split</span>
+            </div>
+          </div>
+
+          <h3 class="ll-section-title ll-mt-4">Holdout confusion matrix</h3>
+          <div class="ll-table-wrap" tabindex="0" aria-label="Holdout confusion matrix">
+            <table class="ll-cm-matrix">
+              <thead>
+                <tr>
+                  <th scope="col">Actual \ Predicted</th>
+                  <th scope="col">Predicted Fail (0)</th>
+                  <th scope="col">Predicted Pass (1)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Actual Fail (0)</th>
+                  <td class="ll-cm-good"><span class="ll-cm-big" id="cm_tn">--</span><span>TN</span></td>
+                  <td class="ll-cm-err"><span class="ll-cm-big" id="cm_fp">--</span><span>FP</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Actual Pass (1)</th>
+                  <td class="ll-cm-err"><span class="ll-cm-big" id="cm_fn">--</span><span>FN</span></td>
+                  <td class="ll-cm-good"><span class="ll-cm-big" id="cm_tp">--</span><span>TP</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="tuneSweepCard" class="ll-card ll-state-panel" data-state="idle" aria-live="polite" aria-busy="false">
+        <h2 class="ll-section-title">Validation curve across parameter sweep</h2>
+        <div id="tuneSweepPlaceholder" class="ll-state-idle">
+          <p class="ll-supporting-text">
+            Select Run validation curve in the header to sweep the selected family's complexity parameter and plot train versus holdout accuracy.
+          </p>
+        </div>
+        <div id="tuneSweepLoading" class="ll-state-loading">
+          <div class="ll-toolbar ll-mb-3">
+            <div class="ll-row-gap">
+              <span class="ll-spinner" aria-hidden="true"></span>
+              <strong>Sweeping parameter grid</strong>
+            </div>
+            <span id="sweepLoadingElapsed" class="ll-badge ll-badge-meta ll-tabular-nums">0 s</span>
+          </div>
+          <div class="ll-skeleton ll-skeleton-block"></div>
+        </div>
+        <div id="tuneSweepError" class="ll-state-error">
+          <div class="ll-empty">
+            <div class="ll-empty-title">Validation sweep failed</div>
+            <p id="sweepErrorMsg" class="ll-supporting-text">Parameter sweep failed.</p>
+            <button id="sweepRetryBtn" type="button" class="ll-btn ll-btn-secondary ll-mt-2">Retry</button>
+          </div>
+        </div>
+        <div id="tuneSweepChartWrap" class="ll-state-success ll-chart-frame">
+          <div id="tuneSweepChart" class="ll-chart-box-sm"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/charts.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/playground.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

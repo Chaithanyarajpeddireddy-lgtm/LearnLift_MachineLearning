@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}About &amp; Methodology — LearnLift OULAD{% endblock %}
+{% block page_title %}About &amp; methodology{% endblock %}
+{% block page_kicker %}Data provenance, leakage controls &amp; limitations{% endblock %}
+{% block meta_description %}Methodology, OULAD CC BY 4.0 data citation, student-grouped validation protocol, and known limitations of LearnLift.{% endblock %}
+
+{% block content %}
+<div class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      How LearnLift ingests Open University records, prevents target leakage across repeat enrollments, and surfaces model caveats.
+    </p>
+    <div class="ll-page-actions">
+      <a href="https://github.com/Chaithanyarajpeddireddy-lgtm/LearnLift_MachineLearning" target="_blank" rel="noopener noreferrer" class="ll-btn ll-btn-secondary ll-btn-sm">
+        GitHub repository
+      </a>
+    </div>
+  </div>
+
+  <div class="ll-grid-2">
+    <section class="ll-card ll-stack-sm">
+      <span class="ll-badge ll-badge-category">Data provenance</span>
+      <h2 class="ll-section-title ll-mt-2 ll-mb-0">Open University Learning Analytics Dataset (OULAD)</h2>
+      <p class="ll-supporting-text">
+        LearnLift trains and evaluates benchmarks against the anonymized Open University dataset released under the
+        <strong>Creative Commons Attribution 4.0 International (CC BY 4.0)</strong> license.
+      </p>
+      <p class="ll-supporting-text">
+        <strong>Citation:</strong> Kuzilek, J., Hlosta, M., &amp; Zdrahal, Z. (2017). Open University Learning Analytics dataset.
+        <em>Scientific Data</em>, 4, Article 170171.
+        <a href="https://doi.org/10.1038/sdata.2017.171" target="_blank" rel="noopener noreferrer">doi:10.1038/sdata.2017.171</a>
+      </p>
+      <p class="ll-supporting-text">
+        When the full raw CSVs are not mounted locally (for example, in the containerized demo image), the app falls back to a deterministic 1,200-row synthetic sample while reading full OULAD benchmark metrics from <code>artifacts/metrics.json</code>.
+      </p>
+    </section>
+
+    <section class="ll-card ll-stack-sm">
+      <span class="ll-badge ll-badge-meta">Leakage &amp; validation protocol</span>
+      <h2 class="ll-section-title ll-mt-2 ll-mb-0">Zero-leakage split &amp; preprocessing discipline</h2>
+      <ul class="clean-list">
+        <li><strong>Composite joins:</strong> Merges relational tables on <code>(code_module, code_presentation, id_student)</code> and deduplicates registration rows before modeling.</li>
+        <li><strong>Student-grouped splits:</strong> Both holdouts (<code>GroupShuffleSplit</code>) and cross-validation (5-fold <code>GroupKFold</code>) group strictly by <code>id_student</code> so repeat enrollments never span train and test folds.</li>
+        <li><strong>Train-only pipelines:</strong> Missing-value imputation, median/mode statistics, standardization, and one-hot encoding live inside scikit-learn <code>ColumnTransformer</code> pipelines fit only on training folds.</li>
+        <li><strong>Day-60 early-warning cutoff:</strong> Early-warning mode restricts assessment submissions, scores, and VLE clickstream aggregates to <code>date &lt;= 60</code>.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="ll-card ll-stack-sm">
+    <h2 class="ll-section-title ll-mb-0">Scope, fairness &amp; known limitations</h2>
+    <ul class="clean-list">
+      <li><strong>Decision support only:</strong> Predictions, TreeSHAP explanations, and counterfactual simulator deltas reflect correlational model behavior, not causal intervention effects, and must never drive automated high-stakes academic decisions.</li>
+      <li><strong>Demographic inputs:</strong> Attributes such as prior education, IMD band, age bracket, gender, and disability status act as model inputs; institutional deployment requires fairness audits across subgroups.</li>
+      <li><strong>Privacy posture:</strong> Single-student predictions and batch CSV uploads execute strictly in memory and are never persisted or logged to disk.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

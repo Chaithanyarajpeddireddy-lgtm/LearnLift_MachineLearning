@@ -1,0 +1,181 @@
+/* ==========================================================================
+   LearnLift Design Tokens (Source of Truth: 21st.dev/@serafimcloud/themes/twitter)
+   Self-hosted Open Sans (400, 500, 600), accessible contrast extensions,
+   radius/type/spacing scales, and temporary Phase 1 compatibility layer.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/open-sans-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/open-sans-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/open-sans-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  /* Theme palette (Light) */
+  --background: #ffffff;
+  --foreground: #0f1419;
+  --card: #f7f8f8;
+  --card-foreground: #0f1419;
+  --popover: #ffffff;
+  --popover-foreground: #0f1419;
+  --primary: #1e9df1;
+  --primary-foreground: #ffffff;
+  --secondary: #0f1419;
+  --secondary-foreground: #ffffff;
+  --muted: #E5E5E6;
+  --muted-foreground: #0f1419;
+  --accent: #E3ECF6;
+  --accent-foreground: #1e9df1;
+  --destructive: #f4212e;
+  --destructive-foreground: #ffffff;
+  --border: #e1eaef;
+  --input: #f7f9fa;
+  --ring: #1da1f2;
+  --chart-1: #1e9df1;
+  --chart-2: #00b87a;
+  --chart-3: #f7b928;
+  --chart-4: #17bf63;
+  --chart-5: #e0245e;
+  --sidebar: #f7f8f8;
+  --sidebar-foreground: #0f1419;
+  --sidebar-primary: #1e9df1;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #E3ECF6;
+  --sidebar-accent-foreground: #1e9df1;
+  --sidebar-border: #e1e8ed;
+  --sidebar-ring: #1da1f2;
+
+  /* Typography */
+  --font-sans: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: Menlo, ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* Radius & Flat Elevation */
+  --radius: 1.25rem; /* 20px */
+  --radius-panel: 20px;
+  --radius-inner: 12px;
+  --radius-chip: 8px;
+  --radius-pill: 999px;
+  --shadow-color: rgba(29, 161, 242, 0.15);
+  --shadow-opacity: 0;
+  --shadow-blur: 0px;
+  --shadow-spread: 0px;
+  --shadow-offset-x: 0px;
+  --shadow-offset-y: 2px;
+
+  /* Accessible Contrast Extensions (WCAG AA >= 4.5:1) */
+  --muted-text: #536471;
+  --primary-strong: #0968aa; /* 5.88:1 white text; 4.93:1 on #E3ECF6 */
+  --primary-link: #0968aa;
+
+  /* Semantic Status Colors (derived from chart-1..3 + destructive) */
+  --success: var(--chart-2);
+  --success-text: #006b47;
+  --success-bg: #e6f8f1;
+  --success-border: #9ee3c9;
+
+  --warning: var(--chart-3);
+  --warning-text: #7a4e00;
+  --warning-bg: #fef6df;
+  --warning-border: #f3d27a;
+
+  --danger: var(--destructive);
+  --danger-text: #b8111c;
+  --danger-bg: #feeaed;
+  --danger-border: #f7adb3;
+
+  --info-text: var(--primary-strong);
+  --info-bg: var(--accent);
+  --info-border: #bfd8ee;
+
+  /* Spacing & Motion */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+}
+
+[data-theme="dark"],
+.dark {
+  --background: #000000;
+  --foreground: #e7e9ea;
+  --card: #17181c;
+  --card-foreground: #d9d9d9;
+  --popover: #000000;
+  --popover-foreground: #e7e9ea;
+  --primary: #1c9cf0;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f3f4;
+  --secondary-foreground: #0f1419;
+  --muted: #181818;
+  --muted-foreground: #72767a;
+  --accent: #061622;
+  --accent-foreground: #1c9cf0;
+  --destructive: #f4212e;
+  --destructive-foreground: #ffffff;
+  --border: #242628;
+  --input: #22303c;
+  --ring: #1da1f2;
+  --chart-1: #1e9df1;
+  --chart-2: #00b87a;
+  --chart-3: #f7b928;
+  --chart-4: #17bf63;
+  --chart-5: #e0245e;
+  --sidebar: #17181c;
+  --sidebar-foreground: #d9d9d9;
+  --sidebar-primary: #1da1f2;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #061622;
+  --sidebar-accent-foreground: #1c9cf0;
+  --sidebar-border: #38444d;
+  --sidebar-ring: #1da1f2;
+  --shadow-color: rgba(29, 161, 242, 0.25);
+
+  /* Accessible Contrast Extensions (Dark) */
+  --muted-text: #8b98a5;
+  --primary-strong: #0a74b5; /* 5.03:1 white text */
+  --primary-link: #4db8ff;
+
+  /* Semantic Status Colors (Dark) */
+  --success: var(--chart-2);
+  --success-text: #4ad9a2;
+  --success-bg: #07291d;
+  --success-border: #12543c;
+
+  --warning: var(--chart-3);
+  --warning-text: #f7c752;
+  --warning-bg: #292008;
+  --warning-border: #59430d;
+
+  --danger: var(--destructive);
+  --danger-text: #ff7a83;
+  --danger-bg: #2e0c10;
+  --danger-border: #661b23;
+
+  --info-text: var(--primary-link);
+  --info-bg: var(--accent);
+  --info-border: #163a54;
+}

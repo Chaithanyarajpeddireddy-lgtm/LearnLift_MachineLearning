@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Overview — LearnLift OULAD{% endblock %}
+{% block meta_description %}Cohort metrics, completion pass rates, 5-fold GroupKFold benchmarks, and workflow navigation across LearnLift OULAD.{% endblock %}
+{% block page_kicker %}Student retention &amp; grade analytics{% endblock %}
+{% block page_title %}Overview{% endblock %}
+
+{% block content %}
+<div class="ll-stack-lg">
+  <section class="ll-overview-intro" aria-label="Workspace introduction">
+    <div>
+      <h2>Early dropout screening and academic intervention studio</h2>
+      <p>
+        Built on Open University (OULAD) student records and clickstream telemetry with student-grouped evaluation across {{ total_models_count }} models
+        ({{ classification_count }} classifiers, {{ regression_count }} regressors, {{ unsupervised_count }} unsupervised).
+      </p>
+    </div>
+    <div class="ll-page-actions">
+      <a href="/simulator" class="ll-btn ll-btn-primary">Open study simulator</a>
+      <a href="/supervised{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-btn ll-btn-secondary">Run models</a>
+    </div>
+  </section>
+
+  <section class="ll-kpi-row" aria-label="Active dataset summary">
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Cohort enrollments</span>
+      <strong class="ll-stat-value">{{ '{:,}'.format(eda.total_students) }}</strong>
+      <span class="ll-stat-sub">Across {{ [available_modules|length - 1, 1]|max }} course modules</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Completion pass rate</span>
+      <strong class="ll-stat-value text-success">{{ eda.pass_rate }}%</strong>
+      <span class="ll-stat-sub">Distinction or Pass outcomes</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Mean assessment grade</span>
+      <strong class="ll-stat-value text-primary">{{ eda.mean_score }}%</strong>
+      <span class="ll-stat-sub">Median {{ eda.median_score }}%</span>
+    </div>
+    <div class="ll-card ll-stat">
+      <span class="ll-stat-label">Feature columns</span>
+      <strong class="ll-stat-value">{{ dataset_info.columns }}</strong>
+      <span class="ll-stat-sub">Demographic and engagement signals</span>
+    </div>
+  </section>
+
+  <section class="ll-overview-split" aria-label="Distribution charts and benchmarks">
+    <div class="ll-stack-md">
+      <div class="ll-card">
+        <h3 class="ll-section-title">Course outcome distribution</h3>
+        <div class="ll-chart-frame">
+          <div id="overviewOutcomeChart" class="ll-chart-box-sm"></div>
+        </div>
+      </div>
+
+      <div class="ll-card">
+        <h3 class="ll-section-title">Pass rate and mean score by prior education</h3>
+        <div class="ll-chart-frame">
+          <div id="overviewEduChart" class="ll-chart-box-sm"></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="ll-card" aria-label="Benchmark on full OULAD">
+      <h3 class="ll-section-title">Benchmark on full OULAD</h3>
+      <p class="ll-muted">
+        5-fold <code>GroupKFold</code> validation across {{ '{:,}'.format(benchmarks.dataset_rows or benchmark_rows) }} enrollments from <code>artifacts/metrics.json</code>.
+      </p>
+
+      <div class="ll-benchmark-list">
+        <div class="ll-benchmark-item">
+          <div class="ll-benchmark-meta">
+            <span class="ll-benchmark-label">Best CV accuracy</span>
+            <span class="ll-benchmark-sub">LightGBM (with VLE)</span>
+          </div>
+          <strong class="ll-benchmark-val">
+            {% if benchmarks.clf_with_vle_cv5 %}{{ benchmarks.clf_with_vle_cv5.cv_acc_mean }}%{% else %}--{% endif %}
+          </strong>
+        </div>
+
+        <div class="ll-benchmark-item">
+          <div class="ll-benchmark-meta">
+            <span class="ll-benchmark-label">Best ROC-AUC</span>
+            <span class="ll-benchmark-sub">LightGBM (with VLE)</span>
+          </div>
+          <strong class="ll-benchmark-val">
+            {% if benchmarks.clf_with_vle_cv5 %}{{ benchmarks.clf_with_vle_cv5.cv_auc_mean }}%{% else %}--{% endif %}
+          </strong>
+        </div>
+
+        <div class="ll-benchmark-item">
+          <div class="ll-benchmark-meta">
+            <span class="ll-benchmark-label">Day-60 ROC-AUC</span>
+            <span class="ll-benchmark-sub">Early-warning cutoff (LightGBM)</span>
+          </div>
+          <strong class="ll-benchmark-val">
+            {% if benchmarks.clf_day60_cv5 %}{{ benchmarks.clf_day60_cv5.cv_auc_mean }}%{% else %}--{% endif %}
+          </strong>
+        </div>
+
+        <div class="ll-benchmark-item">
+          <div class="ll-benchmark-meta">
+            <span class="ll-benchmark-label">Day-60 grade R²</span>
+            <span class="ll-benchmark-sub">XGBoost regressor</span>
+          </div>
+          <strong class="ll-benchmark-val">
+            {% if benchmarks.reg_day60_cv5 %}{{ benchmarks.reg_day60_cv5.cv_r2_mean }}{% else %}--{% endif %}
+          </strong>
+        </div>
+      </div>
+
+      <div class="ll-mt-4">
+        <a href="/analytics{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-btn ll-btn-secondary ll-btn-sm">
+          View full {{ total_models_count }}-model leaderboard
+        </a>
+      </div>
+    </aside>
+  </section>
+
+  <section aria-label="Start here">
+    <h3 class="ll-section-title">Start here</h3>
+    <div class="ll-action-list">
+      <a href="/simulator" class="ll-action-row">
+        <div class="ll-action-row-main">
+          <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <div>
+            <div class="ll-action-row-title">Study simulator</div>
+            <div class="ll-action-row-desc">Adjust assessment submissions, credit load, and lead time relative to an editable baseline.</div>
+          </div>
+        </div>
+        <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+
+      <a href="/playground{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-action-row">
+        <div class="ll-action-row-main">
+          <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/></svg>
+          <div>
+            <div class="ll-action-row-title">Tuning playground</div>
+            <div class="ll-action-row-desc">Tune depth, estimators, learning rate, and regularization and inspect generalization gaps.</div>
+          </div>
+        </div>
+        <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+
+      <a href="/batch{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-action-row">
+        <div class="ll-action-row-main">
+          <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <div>
+            <div class="ll-action-row-title">Cohort analyzer</div>
+            <div class="ll-action-row-desc">Screen CSV student rosters, inspect individual drivers in a side drawer, and export risk tiers.</div>
+          </div>
+        </div>
+        <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section aria-label="Pipeline steps">
+    <h3 class="ll-section-title">Workflow pipeline</h3>
+    <div class="ll-stepper">
+      <a href="/dataset{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-step">
+        <span class="ll-step-num">Step 01</span>
+        <span class="ll-step-name">Dataset</span>
+        <span class="ll-step-sub">Composite schema</span>
+      </a>
+      <a href="/preprocessing{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-step">
+        <span class="ll-step-num">Step 02</span>
+        <span class="ll-step-name">Pre-processing</span>
+        <span class="ll-step-sub">Impute and scale</span>
+      </a>
+      <a href="/eda{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-step">
+        <span class="ll-step-num">Step 03</span>
+        <span class="ll-step-name">EDA</span>
+        <span class="ll-step-sub">Cohort subgroups</span>
+      </a>
+      <a href="/visualization{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-step">
+        <span class="ll-step-num">Step 04</span>
+        <span class="ll-step-name">Visualizations</span>
+        <span class="ll-step-sub">Distributions</span>
+      </a>
+      <a href="/supervised{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-step">
+        <span class="ll-step-num">Step 05</span>
+        <span class="ll-step-name">Supervised</span>
+        <span class="ll-step-sub">{{ classification_count + regression_count }} models</span>
+      </a>
+      <a href="/analytics{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-step">
+        <span class="ll-step-num">Step 06</span>
+        <span class="ll-step-name">Leaderboard</span>
+        <span class="ll-step-sub">Benchmarks</span>
+      </a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script id="overviewChartsJson" type="application/json">{{ {'outcomes': chart_data.get('outcomes', []), 'edu_stats': eda.edu_stats}|tojson }}</script>
+<script defer src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/charts.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/data_pages.js') }}?v={{ asset_v }}"></script>
+{% endblock %}
