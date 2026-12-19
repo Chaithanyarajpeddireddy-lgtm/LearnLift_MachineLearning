@@ -380,6 +380,7 @@
       { label: 'Pre-processing', group: 'Data pipeline', href: '/preprocessing' + moduleParam },
       { label: 'EDA analytics', group: 'Data pipeline', href: '/eda' + moduleParam },
       { label: 'Visualizations', group: 'Data pipeline', href: '/visualization' + moduleParam },
+      { label: 'How it works', group: 'Data pipeline', href: '/how-it-works' + moduleParam },
       { label: 'Supervised models', group: 'Models', href: '/supervised' + moduleParam },
       { label: 'Supervised classification', group: 'Models', href: '/supervised?type=classification' },
       { label: 'Supervised regression', group: 'Models', href: '/supervised?type=regression' },

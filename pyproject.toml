@@ -1,7 +1,8 @@
 [project]
 name = "learnlift"
-version = "1.0.0"
-description = "Zero-leakage OULAD student retention, grade forecasting, study simulation, and ML workbench."
+version = "1.1.0"
+description = "Leakage-controlled OULAD student retention, grade forecasting, study simulation, and ML workbench."
+authors = [{ name = "P. Chaithanya Raj" }]
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }

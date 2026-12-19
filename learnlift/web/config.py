@@ -19,7 +19,7 @@ def get_app_version() -> str:
                 return version.strip()
         except Exception:
             pass
-    return "1.0.0"
+    return "1.1.0"
 
 
 def _env_bool(name: str, default: bool = False) -> bool:

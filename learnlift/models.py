@@ -665,3 +665,25 @@ def evaluate_param_sweep(df, model_family: str, params: dict | None = None, earl
         "train_samples": len(Xc_tr),
         "test_samples": len(Xc_te),
     }
+
+
+def inspect_row_split_role(df, row_pos: int, test_size: float = 0.2, random_state: int = 42) -> dict:
+    """
+    Read-only lookup determining which side of the default student-grouped
+    GroupShuffleSplit a dataset row lands on, without altering split logic.
+    """
+    X, y_cls, groups, _num_feats, _cat_feats = prepare_features(
+        df, task="classification", early_warning=False, include_vle=True
+    )
+    gss = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
+    train_idx, test_idx = next(gss.split(X, y_cls, groups=groups))
+    pos = max(0, min(len(X) - 1, int(row_pos)))
+    in_test = bool(pos in set(test_idx.tolist()))
+    return {
+        "split_role": "Held-out test fold (20%)" if in_test else "Training fold (80%)",
+        "in_test_fold": in_test,
+        "train_rows": int(len(train_idx)),
+        "test_rows": int(len(test_idx)),
+        "test_size": test_size,
+        "random_state": random_state,
+    }

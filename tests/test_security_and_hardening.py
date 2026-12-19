@@ -10,6 +10,7 @@ import pytest
 from learnlift.data import is_demo_mode, load_and_merge_oulad
 from learnlift.web import create_app
 from learnlift.web import services as web_services
+from learnlift.web.config import get_app_version
 
 
 @pytest.fixture()
@@ -34,7 +35,11 @@ def test_security_and_cache_headers_and_health(hardened_client):
     _app, client = hardened_client
     html_resp = client.get("/")
     assert html_resp.status_code == 200
-    assert "script-src 'self'" in html_resp.headers.get("Content-Security-Policy", "")
+    csp = html_resp.headers.get("Content-Security-Policy", "")
+    assert "script-src 'self'" in csp
+    assert "object-src 'none'" in csp
+    assert "frame-ancestors 'none'" in csp
+    assert "Strict-Transport-Security" not in html_resp.headers
     assert html_resp.headers.get("X-Content-Type-Options") == "nosniff"
     assert html_resp.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
     assert "camera=()" in html_resp.headers.get("Permissions-Policy", "")
@@ -42,13 +47,18 @@ def test_security_and_cache_headers_and_health(hardened_client):
     assert "no-cache" in html_resp.headers.get("Cache-Control", "")
     assert "Accept-Encoding" in html_resp.headers.get("Vary", "")
 
+    https_resp = client.get("/health", base_url="https://localhost")
+    assert https_resp.status_code == 200
+    assert "max-age=31536000" in https_resp.headers.get("Strict-Transport-Security", "")
+
     static_resp = client.get("/Static/css/tokens.css")
     assert static_resp.status_code == 200
     assert "max-age=31536000" in static_resp.headers.get("Cache-Control", "")
 
     health = client.get("/health").get_json()
     assert health["status"] == "ok"
-    assert health["version"] == "1.0.0"
+    assert health["version"] == get_app_version()
+    assert health["version"] == "1.1.0"
     assert "demo_mode" in health
     assert "artifacts_loaded" in health
 
@@ -218,3 +228,25 @@ def test_env_demo_mode_flag(monkeypatch):
     assert is_demo_mode() is True
     assert isinstance(pd.DataFrame(), pd.DataFrame)
     assert os.getenv("LL_DEMO_MODE") == "1"
+
+
+def test_templates_have_no_inline_scripts_or_event_handlers():
+    root = pathlib.Path(__file__).resolve().parent.parent
+    templates_dir = root / "templates"
+    inline_handler_re = re.compile(r"\bon(?:click|change|submit|input|keydown|load)\s*=", re.IGNORECASE)
+
+    for tpl in templates_dir.glob("*.html"):
+        for lineno, line in enumerate(tpl.read_text(encoding="utf-8").splitlines(), 1):
+            if "<script" in line and 'type="application/json"' not in line and "src=" not in line:
+                raise AssertionError(f"Inline <script> found in {tpl.name}:{lineno}")
+            assert not inline_handler_re.search(line), f"Inline JS event handler found in {tpl.name}:{lineno}"
+
+
+def test_export_preprocessed_sanitizes_module_header(hardened_client):
+    _app, client = hardened_client
+    resp = client.get("/api/export-preprocessed?module=../../etc/passwd%0d%0aX-Inject:1")
+    assert resp.status_code == 200
+    disp = resp.headers.get("Content-Disposition", "")
+    assert "\r" not in disp and "\n" not in disp
+    assert ".." not in disp and "/" not in disp
+    assert disp.startswith("attachment; filename=oulad_preprocessed_")

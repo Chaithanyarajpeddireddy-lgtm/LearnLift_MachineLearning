@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}How It Works — LearnLift OULAD{% endblock %}
+{% block page_title %}How it works{% endblock %}
+{% block page_kicker %}End-to-end 10-stage ML pipeline and leakage controls{% endblock %}
+{% block meta_description %}Interactive 10-stage walkthrough of LearnLift's OULAD pipeline: composite ingestion, leakage guards, Day-60 features, grouped splits, and live student trace.{% endblock %}
+
+{% block content %}
+{% set first = pipeline.stages[0] %}
+<div id="hiwRoot" class="ll-stack-lg">
+  <div class="ll-page-header">
+    <p class="ll-page-desc">
+      Inspect every stage from OULAD ingestion to TreeSHAP deployment, highlight verified leakage guards, or follow one anonymized student end to end.
+    </p>
+    <div class="ll-page-actions">
+      <button id="hiwLeakageToggle" type="button" class="ll-btn ll-btn-secondary ll-btn-sm" aria-pressed="false">
+        <span class="ll-guard-dot" aria-hidden="true"></span>
+        <span>Highlight leakage guards</span>
+      </button>
+      <button id="hiwStudentToggleBtn" type="button" class="ll-btn ll-btn-primary ll-btn-sm" aria-pressed="false">
+        <span>Follow one student</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Stage Selector (Numbered pills on desktop, stacked vertical list on phones) -->
+  <section class="ll-card ll-hiw-selector-card" aria-label="Pipeline stages">
+    <div id="hiwProgressTrack" class="ll-hiw-progress-track" aria-hidden="true">
+      <div id="hiwProgressFill" class="ll-hiw-progress-fill"></div>
+    </div>
+
+    <div id="hiwStageList" class="ll-hiw-stage-list" role="tablist" aria-label="Workflow stages">
+      {% for st in pipeline.stages %}
+      <button
+        type="button"
+        role="tab"
+        id="hiwStageBtn_{{ st.id }}"
+        class="ll-hiw-stage-pill{% if loop.first %} is-active{% endif %}{% if st.status == 'planned' %} is-planned{% endif %}{% if st.leakage_guards %} has-guard{% endif %}"
+        data-stage-id="{{ st.id }}"
+        aria-selected="{% if loop.first %}true{% else %}false{% endif %}"
+        aria-controls="hiwDetailCard"
+        tabindex="{% if loop.first %}0{% else %}-1{% endif %}"
+      >
+        <span class="ll-hiw-pill-top">
+          <span class="ll-hiw-stage-num">{{ '%02d'|format(st.id) }}</span>
+          {% if st.leakage_guards %}
+          <span class="ll-guard-dot" title="Leakage guard verified" aria-hidden="true"></span>
+          {% endif %}
+        </span>
+        <span class="ll-hiw-stage-name">{{ st.title }}</span>
+        {% if st.status == 'planned' %}
+        <span class="ll-badge ll-badge-meta">Not built yet</span>
+        {% endif %}
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Follow One Student Interactive Trace (collapsed until enabled) -->
+  <section id="hiwStudentPanel" class="ll-card ll-state-panel ll-stack-md" data-state="idle" aria-live="polite" hidden>
+    <div class="ll-toolbar">
+      <div class="ll-row-gap">
+        <span id="hiwStudentSampleLabel" class="ll-badge ll-badge-category">Sample student</span>
+        <span class="ll-supporting-text">Read-only walkthrough on the active dataset (IDs removed).</span>
+      </div>
+      <div class="ll-row-gap">
+        <button id="hiwShowAnotherBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">Show another</button>
+      </div>
+    </div>
+
+    <div class="ll-state-idle">
+      <p class="ll-muted">Select "Follow one student" to trace a sampled enrollment across pipeline stages.</p>
+    </div>
+
+    <div class="ll-state-loading ll-stack-sm">
+      <div class="ll-row-gap">
+        <span class="ll-spinner" aria-hidden="true"></span>
+        <strong>Tracing sampled student across pipeline stages</strong>
+      </div>
+      <div class="ll-skeleton ll-skeleton-stat"></div>
+    </div>
+
+    <div class="ll-state-error">
+      <p id="hiwStudentErrorMsg" class="ll-supporting-text">Could not load sample student trace.</p>
+      <button id="hiwStudentRetryBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm ll-mt-3">Retry</button>
+    </div>
+
+    <div id="hiwStudentContent" class="ll-state-success ll-stack-sm"></div>
+  </section>
+
+  <div id="hiwSheetBackdrop" class="ll-backdrop" hidden></div>
+
+  <!-- Stage Detail Panel (Bottom Sheet on mobile <= 768px) -->
+  <section id="hiwDetailWrap" class="ll-hiw-detail-wrap" aria-label="Selected stage details">
+    <div
+      id="hiwDetailCard"
+      class="ll-card ll-stack-md{% if first.status == 'planned' %} is-planned{% endif %}"
+      role="tabpanel"
+      aria-live="polite"
+      aria-labelledby="hiwStageHeading"
+    >
+      <div class="ll-hiw-sheet-head">
+        <span class="ll-stat-label">Stage details</span>
+        <button id="hiwSheetCloseBtn" type="button" class="ll-drawer-close" aria-label="Close stage details">
+          <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="ll-toolbar">
+        <div class="ll-row-gap">
+          <span id="hiwStageNumBadge" class="ll-badge ll-badge-category">Stage 01 of 10</span>
+          <span id="hiwStageStatusBadge" class="ll-badge ll-badge-meta">{{ first.status_label }}</span>
+          <span id="hiwGuardBadge" class="ll-badge ll-badge-guard" hidden>
+            <span class="ll-guard-dot" aria-hidden="true"></span>
+            <span>Leakage guard</span>
+          </span>
+        </div>
+
+        <div class="ll-row-gap">
+          <button id="hiwPrevBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm" disabled>
+            <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Previous</span>
+          </button>
+          <button id="hiwNextBtn" type="button" class="ll-btn ll-btn-secondary ll-btn-sm">
+            <span>Next</span>
+            <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h2 id="hiwStageHeading" class="ll-hiw-stage-title">{{ first.title }}</h2>
+        <p id="hiwWhatHappens" class="ll-hiw-what-happens">{{ first.what_happens }}</p>
+      </div>
+
+      <div class="ll-card-inner ll-stack-sm">
+        <h3 class="ll-stat-label ll-mb-0">In LearnLift</h3>
+        <p id="hiwInLearnLift" class="ll-supporting-text">{{ first.in_learnlift }}</p>
+      </div>
+
+      <div id="hiwFactsGrid" class="ll-hiw-facts-grid">
+        {% for fact in first.facts %}
+        <div class="ll-card-inner ll-stat">
+          <span class="ll-stat-label">{{ fact.label }}</span>
+          <strong class="ll-hiw-fact-val">{{ fact.value }}</strong>
+          <span class="ll-stat-sub">{{ fact.note }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div id="hiwGuardsSection" class="ll-stack-sm" hidden>
+        <h3 class="ll-section-title ll-mb-0">Verified leakage guards</h3>
+        <div id="hiwGuardsList" class="ll-hiw-guards-list"></div>
+      </div>
+
+      <div id="hiwBenchmarkChartWrap" class="ll-card-inner ll-stack-sm" hidden>
+        <div class="ll-toolbar">
+          <h3 class="ll-section-title ll-mb-0">Full OULAD 5-fold GroupKFold comparison (artifacts/metrics.json)</h3>
+          <span class="ll-badge ll-badge-meta">LightGBM benchmark</span>
+        </div>
+        <div class="ll-chart-frame">
+          <div id="hiwBenchmarkChart" class="ll-chart-box-sm" role="img" aria-label="Bar chart comparing LightGBM No VLE, With VLE, and Day-60 performance from artifacts/metrics.json"></div>
+        </div>
+      </div>
+
+      <div class="ll-hiw-links-bar">
+        <div class="ll-hiw-link-group">
+          <span class="ll-stat-label">Open in app</span>
+          <div id="hiwAppLinks" class="ll-row-gap"></div>
+        </div>
+        <div class="ll-hiw-link-group">
+          <span class="ll-stat-label">View code</span>
+          <div id="hiwCodeLinks" class="ll-row-gap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script id="hiwPipelineJson" type="application/json">{{ pipeline|tojson }}</script>
+<script defer src="{{ url_for('static', filename='vendor/echarts.min.js') }}?v={{ asset_v }}"></script>
+<script defer src="{{ url_for('static', filename='js/how_it_works.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

@@ -307,3 +307,11 @@ def predict_student_batch(reg_pipeline, clf_pipeline, student_records: list[dict
         })
 
     return results
+
+
+def summarize_pipeline_student(reg_pipeline, clf_pipeline, row_dict: dict) -> dict:
+    """Predict outcome and top 3 TreeSHAP drivers for an anonymized pipeline sample student."""
+    model_input = {k: v for k, v in row_dict.items() if k != "id_student"}
+    outcome = predict_student_outcome(reg_pipeline, clf_pipeline, model_input)
+    outcome["explanations"] = list(outcome.get("explanations", []))[:3]
+    return outcome

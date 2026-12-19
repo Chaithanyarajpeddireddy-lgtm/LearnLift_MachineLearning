@@ -19,6 +19,7 @@ SCRIPT_PAGE_MAP = {
     "predictor.js": ["/predict"],
     "batch.js": ["/batch"],
     "leaderboard.js": ["/analytics"],
+    "how_it_works.js": ["/how-it-works"],
     "data_pages.js": ["/", "/dataset", "/eda", "/visualization"],
 }
 

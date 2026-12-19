@@ -113,7 +113,14 @@
     </form>
 
     <aside class="ll-sticky-aside">
-      <div id="resultCard" class="ll-card ll-state-panel" data-state="loading" aria-live="polite" aria-busy="true">
+      <div id="resultCard" class="ll-card ll-state-panel" data-state="idle" aria-live="polite" aria-busy="false">
+        <div class="ll-state-idle">
+          <div class="ll-empty">
+            <div class="ll-empty-title">Ready to score</div>
+            <p class="ll-supporting-text">Fill required enrollment and engagement inputs, then select Run assessment.</p>
+          </div>
+        </div>
+
         <div class="ll-state-loading ll-stack-md">
           <div class="ll-row-gap">
             <span class="ll-spinner" aria-hidden="true"></span>
@@ -133,6 +140,10 @@
         </div>
 
         <div class="ll-state-success ll-stack-md">
+          <div id="predStaleBanner" class="ll-stale-banner" hidden>
+            <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span>Inputs changed, run again</span>
+          </div>
           <div class="ll-toolbar">
             <div>
               <span class="ll-stat-label">Predicted weighted grade</span>

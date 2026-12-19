@@ -64,6 +64,7 @@ def test_pages_load_without_console_or_csp_errors(live_server_url):
         "/supervised",
         "/unsupervised",
         "/playground",
+        "/how-it-works",
         "/simulator",
         "/predict",
         "/batch",
@@ -121,7 +122,38 @@ def test_supervised_run_switch_simulator_batch_xss_and_theme(live_server_url):
             assert page.evaluate("() => Boolean(window.__xssHit)") is False
             assert page.locator("#rosterTbody img").count() == 0
 
-            # 4. Theme toggle persists across reload
+            # 4. Predictor starts idle -> explicit click runs -> input change marks result out of date
+            page.goto(live_server_url + "/predict", wait_until="domcontentloaded")
+            assert page.locator("#resultCard").get_attribute("data-state") == "idle"
+            page.locator("#predictBtn").click()
+            page.wait_for_function(
+                "() => document.getElementById('resultCard')?.getAttribute('data-state') === 'success'",
+                timeout=15000,
+            )
+            page.fill("#assessments_submitted", "8")
+            page.locator("#assessments_submitted").dispatch_event("input")
+            assert "is-stale" in (page.locator("#resultCard").get_attribute("class") or "")
+            assert page.locator("#predStaleBanner").is_visible()
+
+            # 5. How it works: switch stage, toggle leakage guards, and trace a student
+            page.goto(live_server_url + "/how-it-works", wait_until="domcontentloaded")
+            page.locator("#hiwStageBtn_8").click()
+            assert "#stage-8" in page.url
+            page.locator("#hiwLeakageToggle").click()
+            assert page.locator("#hiwLeakageToggle").get_attribute("aria-pressed") == "true"
+            page.locator("#hiwStudentToggleBtn").click()
+            page.wait_for_function(
+                "() => document.getElementById('hiwStudentPanel')?.getAttribute('data-state') === 'success'",
+                timeout=15000,
+            )
+            assert "Sample student #0" in page.locator("#hiwStudentSampleLabel").inner_text()
+            page.locator("#hiwShowAnotherBtn").click()
+            page.wait_for_function(
+                "() => (document.getElementById('hiwStudentSampleLabel')?.textContent || '').includes('#1')",
+                timeout=15000,
+            )
+
+            # 6. Theme toggle persists across reload
             page.locator("#themeToggle").click()
             assert page.evaluate("() => document.documentElement.getAttribute('data-theme')") == "dark"
             page.reload(wait_until="domcontentloaded")

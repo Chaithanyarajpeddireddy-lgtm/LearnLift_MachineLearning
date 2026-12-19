@@ -28,8 +28,8 @@ from learnlift import (
     simulate_study_impact,
     train_custom_model,
 )
-from learnlift.inference import simulate_lever_curve, simulate_lever_impact
-from learnlift.models import resolve_classification_key
+from learnlift.inference import simulate_lever_curve, simulate_lever_impact, summarize_pipeline_student
+from learnlift.models import inspect_row_split_role, resolve_classification_key
 from learnlift.web.extensions import (
     guarded_training_endpoint,
     limiter,
@@ -51,6 +51,10 @@ api_bp = Blueprint("api", __name__)
 
 def _train_limit_str() -> str:
     return current_app.config.get("LL_RATE_LIMIT_TRAIN", "20 per minute")
+
+
+def _default_limit_str() -> str:
+    return current_app.config.get("LL_RATE_LIMIT_DEFAULT", "120 per minute")
 
 
 def _require_json_object():
@@ -409,6 +413,82 @@ def api_analytics_live():
         return jsonify({"status": "error", "message": str(exc)}), 400
 
 
+@api_bp.route("/api/pipeline/student", methods=["GET"])
+@limiter.limit(_default_limit_str)
+def api_pipeline_student():
+    """Return an anonymized sample student trace across the LearnLift ML workflow stages."""
+    try:
+        seed = parse_int(request.args, "seed", 0, min_val=0, max_val=1_000_000)
+        module_id = request.args.get("module", "ALL")
+        df = resolve_dataset(module_id)
+        df_valid = df.dropna(subset=["target_pass"]) if "target_pass" in df.columns else df
+        if df_valid.empty:
+            raise ValueError("Dataset is empty for the requested module filter")
+
+        pos = seed % len(df_valid)
+        row_series = df_valid.iloc[pos]
+        clean_row = {}
+        for col, val in row_series.items():
+            if col == "id_student":
+                continue
+            if val is None or (isinstance(val, float) and val != val):
+                clean_row[col] = None
+            elif hasattr(val, "item"):
+                clean_row[col] = val.item()
+            else:
+                clean_row[col] = val
+
+        split_info = inspect_row_split_role(df_valid, pos, test_size=0.2, random_state=42)
+        clf_pipe, reg_pipe = get_inference_pipelines("ALL" if module_id == "ALL" else module_id)
+        pred = summarize_pipeline_student(reg_pipe, clf_pipe, clean_row)
+
+        def _val(key, fallback=None):
+            v = clean_row.get(key)
+            return fallback if v is None else v
+
+        return jsonify({
+            "status": "success",
+            "seed": seed,
+            "next_seed": (seed + 1) % max(len(df), 1),
+            "sample_label": f"Sample student #{seed}",
+            "demo_mode": is_demo_mode(),
+            "raw_profile": {
+                "code_module": _val("code_module", "BBB"),
+                "code_presentation": _val("code_presentation", "--"),
+                "highest_education": _val("highest_education", "--"),
+                "imd_band": _val("imd_band", "--"),
+                "age_band": _val("age_band", "--"),
+                "studied_credits": _val("studied_credits", "--"),
+                "registration_lead_time": _val("registration_lead_time", "--"),
+                "actual_result": _val("final_result", "--"),
+            },
+            "engineered_features": {
+                "assessments_submitted": _val("assessments_submitted", 0),
+                "vle_total_clicks": _val("vle_total_clicks", 0),
+                "vle_active_days": _val("vle_active_days", 0),
+                "vle_unique_resources": _val("vle_unique_resources", 0),
+                "assessments_submitted_d60": _val("assessments_submitted_d60", 0),
+                "avg_score_d60": _val("avg_score_d60", None),
+                "vle_clicks_d60": _val("vle_clicks_d60", 0),
+            },
+            "split": split_info,
+            "prediction": {
+                "predicted_grade_formatted": pred["predicted_grade_formatted"],
+                "pass_probability": pred["pass_probability"],
+                "risk_not_passing": pred["dropout_risk_probability"],
+                "tier_class": pred["tier_class"],
+                "risk_level": pred["risk_level"],
+                "explanations": pred["explanations"],
+            },
+        })
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        return jsonify({"status": "error", "message": str(exc)}), 400
+    except Exception as exc:
+        return _handle_unexpected(exc)
+
+
 @api_bp.route("/api/modules", methods=["GET"])
 def api_modules():
     return jsonify(resolve_modules())
@@ -419,7 +499,7 @@ def health_check():
     """Container & cloud platform health probe."""
     return jsonify({
         "status": "ok",
-        "version": current_app.config.get("APP_VERSION", "1.0.0"),
+        "version": current_app.config.get("APP_VERSION", "1.1.0"),
         "demo_mode": is_demo_mode(),
         "artifacts_loaded": ARTIFACT_PIPELINES["clf"] is not None and ARTIFACT_PIPELINES["reg"] is not None,
     })

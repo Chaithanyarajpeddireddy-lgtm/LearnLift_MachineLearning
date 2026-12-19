@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}LearnLift — OULAD Learning Analytics{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Zero-leakage OULAD student retention, grade forecasting, study simulation, and model evaluation studio across 30 ML algorithms.{% endblock %}" />
+  <meta name="description" content="{% block meta_description %}Leakage-controlled OULAD student retention, grade forecasting, study simulation, and model evaluation studio across 30 ML algorithms.{% endblock %}" />
   <meta name="theme-color" content="#1e9df1" />
   <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}" />
   <meta property="og:description" content="{{ self.meta_description() }}" />
@@ -67,6 +67,11 @@
       <a href="/visualization{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/visualization' %}active{% endif %}" {% if request.path == '/visualization' %}aria-current="page"{% endif %} title="Visualizations">
         <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
         <span class="ll-nav-label">Visualizations</span>
+      </a>
+
+      <a href="/how-it-works{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-nav-item {% if request.path == '/how-it-works' %}active{% endif %}" {% if request.path == '/how-it-works' %}aria-current="page"{% endif %} title="How it works">
+        <svg class="ll-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+        <span class="ll-nav-label">How it works</span>
       </a>
 
       <div class="ll-nav-group-label">Models</div>

@@ -3,7 +3,7 @@
 Use these exact settings after pushing `v1.0.0` to GitHub.
 
 ## 1. Repository Details (About Gear Icon)
-- **Description:** `Zero-leakage OULAD learning analytics workbench: 24 supervised + 6 unsupervised models, Day-60 early warning, TreeSHAP, and What-If Study Simulator.`
+- **Description:** `Leakage-controlled OULAD learning analytics workbench: 24 supervised + 6 unsupervised models, Day-60 early warning, TreeSHAP, and What-If Study Simulator.`
 - **Website:** *(Leave blank unless deployed publicly, e.g., Render / Hugging Face Spaces URL)*
 - **Topics (12):** `machine-learning`, `learning-analytics`, `oulad`, `educational-data-mining`, `flask`, `scikit-learn`, `lightgbm`, `xgboost`, `shap`, `echarts`, `docker`, `python`
 

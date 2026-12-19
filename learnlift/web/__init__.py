@@ -66,7 +66,7 @@ def create_app(test_config: dict | None = None) -> Flask:
             "unsupervised_count": unsup_count,
             "total_models_count": cls_count + reg_count + unsup_count,
             "asset_v": ver,
-            "app_version": app.config.get("APP_VERSION", "1.0.0"),
+            "app_version": app.config.get("APP_VERSION", "1.1.0"),
         }
 
     app.register_blueprint(pages_bp)

@@ -23,7 +23,8 @@ from learnlift import (
     run_unsupervised_umap,
 )
 from learnlift.models import resolve_classification_key
-from learnlift.web.services import load_benchmark_metrics, parse_bool, parse_float, parse_int, resolve_dataset
+from learnlift.web.content import build_pipeline_stages_payload
+from learnlift.web.services import load_benchmark_metrics, parse_bool, parse_float, parse_int, resolve_dataset, resolve_modules
 
 pages_bp = Blueprint("pages", __name__)
 
@@ -235,6 +236,17 @@ def analytics_page():
 @pages_bp.route("/about")
 def about_page():
     return render_template("about.html")
+
+
+@pages_bp.route("/how-it-works")
+def how_it_works_page():
+    mods = resolve_modules()
+    mod_count = max(sum(1 for m in mods if m.get("id") != "ALL"), 1)
+    pipeline = build_pipeline_stages_payload(
+        module_count=mod_count,
+        batch_row_cap=int(current_app.config.get("LL_BATCH_ROW_CAP", 2000)),
+    )
+    return render_template("how_it_works.html", pipeline=pipeline)
 
 
 @pages_bp.route("/favicon.ico")

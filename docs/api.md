@@ -23,7 +23,7 @@ Returns server status, version from `pyproject.toml`, data mode, and pre-trained
   "artifacts_loaded": true,
   "demo_mode": false,
   "status": "ok",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
 ```
 
@@ -33,6 +33,11 @@ Lists available OULAD module filters (`ALL`, `AAA`–`GGG`).
 ### `GET /api/eda-charts?module=ALL&fallback=0`
 Returns ECharts payloads (`histogram`, `outcomes`, `scatter`, `heatmap`) and cohort EDA statistics (`eda`). Pass `fallback=1` to include base64 Matplotlib PNG fallbacks.
 
+### `GET /api/pipeline/student?seed=0&module=ALL`
+Returns a single anonymized sample student (`id_student` stripped) traced across pipeline stages: raw background profile, engineered full-course & Day-60 features, default 80/20 `GroupShuffleSplit` fold assignment, and predicted outcome with the top 3 TreeSHAP drivers.
+
+---
+
 ### `GET /api/export-preprocessed?module=ALL&early_warning=0`
 Streams the preprocessed tabular feature matrix as a CSV attachment.
 
@@ -41,7 +46,7 @@ Streams the preprocessed tabular feature matrix as a CSV attachment.
 ## Inference & Counterfactual Simulation
 
 ### `POST /api/predict`
-Scores weighted assessment grade, pass probability, dropout risk, and TreeSHAP prediction drivers for one student record. Student data is processed strictly in memory and never stored or logged.
+Scores weighted assessment grade, pass probability, risk of not passing (`dropout_risk_probability`, equal to `100% - pass_probability`), and TreeSHAP prediction drivers for one student record. Student data is processed strictly in memory and never stored or logged.
 
 **Request:**
 ```json
@@ -76,7 +81,7 @@ Scores weighted assessment grade, pass probability, dropout risk, and TreeSHAP p
 ```
 
 ### `POST /api/simulate-impact` & `POST /api/simulate`
-Compares a student's editable baseline against simulated engagement levers. `/api/simulate-impact` requires explicit `code_module`, `base_*`, and `sim_*` fields and also returns per-lever isolated deltas.
+Compares a student's editable baseline against simulated engagement levers. `/api/simulate-impact` requires explicit `code_module`, `base_*`, and `sim_*` fields and also returns per-lever isolated deltas (`delta_dropout` represents the percentage-point change in risk of not passing, `100% - pass_probability`).
 
 **Request:**
 ```json

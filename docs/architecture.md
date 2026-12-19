@@ -27,5 +27,6 @@ flowchart LR
   - `services.py`: In-memory dataset caching, artifact loading, metrics cache, asset-version hashing, and strict finite numeric/payload validation.
   - `extensions.py`: `Flask-Limiter` setup and `BoundedSemaphore(LL_MAX_TRAINING)` concurrency guard with wall-clock timeout.
   - `security.py`: Request ID tracing (`X-Request-ID`), security headers (`Content-Security-Policy`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`), caching rules, and gzip compression.
-  - `blueprints/pages.py` & `blueprints/api.py`: Interactive HTML routes (`13` workspace pages + `404`/`500`) and JSON/CSV endpoints.
+  - `blueprints/pages.py` & `blueprints/api.py`: Interactive HTML routes (`14` workspace pages + `404`/`500`) and JSON/CSV endpoints.
+  - `content/pipeline_stages.py`: Runtime-computed 10-stage workflow metadata for `/how-it-works`, combining `artifacts/metrics.json`, model registries, feature definitions, and `Datasets/vle_summary.csv.gz` size with verified leakage guards and anonymized student traces (`GET /api/pipeline/student`).
 - `Static/`: Token-driven modular CSS (`tokens.css`, `shell.css`, `components.css`, `pages.css`), CSP-compliant vanilla JS controllers (`script-src 'self'`), bundled Apache ECharts & Papa Parse, local Open Sans `.woff2` fonts, SVG favicon, and social preview image.
