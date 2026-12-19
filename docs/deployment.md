@@ -28,6 +28,7 @@ The Docker image runs as non-root user `appuser` using `gunicorn --config gunico
 | `MAX_CONTENT_LENGTH` | `2097152` | Request payload size limit (`2 MB`) |
 | `LL_BATCH_ROW_CAP` | `2000` | Max student records per `POST /api/batch-predict` |
 | `RATELIMIT_ENABLED` | `true` | Enables `Flask-Limiter` protections |
+| `RATELIMIT_STORAGE_URI` | `memory://` | Rate-limiter storage backend (`memory://` or Redis URL e.g. `redis://localhost:6379`) |
 | `LL_RATE_LIMIT_DEFAULT` | `120 per minute` | General route rate limit |
 | `LL_RATE_LIMIT_TRAIN` | `20 per minute` | Training/batch endpoints rate limit |
 | `LL_MAX_TRAINING` | `2` | Bounded semaphore for concurrent training requests |
@@ -37,6 +38,9 @@ The Docker image runs as non-root user `appuser` using `gunicorn --config gunico
 | `GUNICORN_WORKERS` | `1` | Gunicorn worker processes |
 | `GUNICORN_THREADS` | `4` | Threads per worker (`gthread`) |
 | `GUNICORN_TIMEOUT` | `180` | Worker request timeout (seconds) |
+
+> [!NOTE]
+> **Rate-limiter storage & workers:** `Flask-Limiter` defaults to in-memory storage (`memory://`). Keep `GUNICORN_WORKERS=1` (as configured by default) unless `RATELIMIT_STORAGE_URI` is pointed to a shared Redis backend; otherwise each worker maintains separate counters.
 
 ## 3. Cloud Platforms
 

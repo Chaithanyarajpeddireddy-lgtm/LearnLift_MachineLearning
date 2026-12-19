@@ -561,6 +561,7 @@
         '- Lead time: ' + p.base_lead_time + ' -> ' + p.sim_lead_time + ' days',
         '- Predicted Grade: ' + b.predicted_grade_formatted + ' -> ' + s.predicted_grade_formatted + ' (' + formatSigned(lastResponse.delta_grade, '%') + ')',
         '- Pass Probability: ' + b.pass_probability + '% -> ' + s.pass_probability + '% (' + formatSigned(lastResponse.delta_pass_prob, '%') + ')',
+        '- Risk of Not Passing (100% - pass): ' + b.dropout_risk_probability + '% -> ' + s.dropout_risk_probability + '% (' + formatSigned(dDrop, '%') + ')',
         '- Risk Tier: ' + window.LearnLift.mapRiskDisplayLabel(b.tier_class, b.risk_level) + ' -> ' + window.LearnLift.mapRiskDisplayLabel(s.tier_class, s.risk_level)
       ];
       try {

@@ -15,6 +15,7 @@
       </p>
     </div>
     <div class="ll-page-actions">
+      <a href="/how-it-works" class="ll-btn ll-btn-secondary">How it works</a>
       <a href="/simulator" class="ll-btn ll-btn-primary">Open study simulator</a>
       <a href="/supervised{% if selected_module != 'ALL' %}?module={{ selected_module }}{% endif %}" class="ll-btn ll-btn-secondary">Run models</a>
     </div>
@@ -24,36 +25,42 @@
     <div class="ll-card ll-stat">
       <span class="ll-stat-label">Cohort enrollments</span>
       <strong class="ll-stat-value">{{ '{:,}'.format(eda.total_students) }}</strong>
-      <span class="ll-stat-sub">Across {{ [available_modules|length - 1, 1]|max }} course modules</span>
+      <span class="ll-stat-sub">{% if demo_mode %}Demo sample across{% else %}Across{% endif %} {{ [available_modules|length - 1, 1]|max }} course modules</span>
     </div>
     <div class="ll-card ll-stat">
       <span class="ll-stat-label">Completion pass rate</span>
       <strong class="ll-stat-value text-success">{{ eda.pass_rate }}%</strong>
-      <span class="ll-stat-sub">Distinction or Pass outcomes</span>
+      <span class="ll-stat-sub">{% if demo_mode %}Demo sample: Distinction or Pass{% else %}Distinction or Pass outcomes{% endif %}</span>
     </div>
     <div class="ll-card ll-stat">
       <span class="ll-stat-label">Mean assessment grade</span>
       <strong class="ll-stat-value text-primary">{{ eda.mean_score }}%</strong>
-      <span class="ll-stat-sub">Median {{ eda.median_score }}%</span>
+      <span class="ll-stat-sub">{% if demo_mode %}Demo sample (median {{ eda.median_score }}%){% else %}Median {{ eda.median_score }}%{% endif %}</span>
     </div>
     <div class="ll-card ll-stat">
       <span class="ll-stat-label">Feature columns</span>
       <strong class="ll-stat-value">{{ dataset_info.columns }}</strong>
-      <span class="ll-stat-sub">Demographic and engagement signals</span>
+      <span class="ll-stat-sub">{% if demo_mode %}Demo sample schema signals{% else %}Demographic and engagement signals{% endif %}</span>
     </div>
   </section>
 
   <section class="ll-overview-split" aria-label="Distribution charts and benchmarks">
     <div class="ll-stack-md">
       <div class="ll-card">
-        <h3 class="ll-section-title">Course outcome distribution</h3>
+        <div class="ll-viz-card-head">
+          <h3 class="ll-section-title ll-mb-0">Course outcome distribution</h3>
+          {% if demo_mode %}<span class="ll-badge ll-badge-meta">Demo sample</span>{% endif %}
+        </div>
         <div class="ll-chart-frame">
           <div id="overviewOutcomeChart" class="ll-chart-box-sm"></div>
         </div>
       </div>
 
       <div class="ll-card">
-        <h3 class="ll-section-title">Pass rate and mean score by prior education</h3>
+        <div class="ll-viz-card-head">
+          <h3 class="ll-section-title ll-mb-0">Pass rate and mean score by prior education</h3>
+          {% if demo_mode %}<span class="ll-badge ll-badge-meta">Demo sample</span>{% endif %}
+        </div>
         <div class="ll-chart-frame">
           <div id="overviewEduChart" class="ll-chart-box-sm"></div>
         </div>

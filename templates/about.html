@@ -11,6 +11,7 @@
       How LearnLift ingests Open University records, prevents target leakage across repeat enrollments, and surfaces model caveats.
     </p>
     <div class="ll-page-actions">
+      <a href="/how-it-works" class="ll-btn ll-btn-primary ll-btn-sm">Interactive pipeline walkthrough</a>
       <a href="https://github.com/Chaithanyarajpeddireddy-lgtm/LearnLift_MachineLearning" target="_blank" rel="noopener noreferrer" class="ll-btn ll-btn-secondary ll-btn-sm">
         GitHub repository
       </a>
@@ -37,7 +38,7 @@
 
     <section class="ll-card ll-stack-sm">
       <span class="ll-badge ll-badge-meta">Leakage &amp; validation protocol</span>
-      <h2 class="ll-section-title ll-mt-2 ll-mb-0">Zero-leakage split &amp; preprocessing discipline</h2>
+      <h2 class="ll-section-title ll-mt-2 ll-mb-0">Leakage-controlled split &amp; preprocessing discipline</h2>
       <ul class="clean-list">
         <li><strong>Composite joins:</strong> Merges relational tables on <code>(code_module, code_presentation, id_student)</code> and deduplicates registration rows before modeling.</li>
         <li><strong>Student-grouped splits:</strong> Both holdouts (<code>GroupShuffleSplit</code>) and cross-validation (5-fold <code>GroupKFold</code>) group strictly by <code>id_student</code> so repeat enrollments never span train and test folds.</li>

@@ -647,6 +647,296 @@
 .ll-shap-bar.pos { left: 50%; background: var(--chart-2); }
 .ll-shap-bar.neg { right: 50%; background: var(--destructive); }
 
+/* Predictor out-of-date state & Simulator label tooltip */
+.ll-state-panel.is-stale .ll-state-success > :not(.ll-stale-banner) {
+  opacity: 0.55;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.ll-stale-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ll-stale-banner[hidden] {
+  display: none;
+}
+
+.ll-label-with-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ll-tip-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted-text);
+  cursor: help;
+}
+
+.ll-tip-trigger:hover,
+.ll-tip-trigger:focus-visible {
+  color: var(--primary-link);
+}
+
+/* ── How It Works Interactive Pipeline (/how-it-works) ── */
+.ll-hiw-selector-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ll-hiw-progress-track {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.ll-hiw-progress-fill {
+  height: 100%;
+  width: 10%;
+  background: var(--primary);
+  border-radius: var(--radius-pill);
+  transition: width 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ll-hiw-progress-fill {
+    transition: none;
+  }
+}
+
+.ll-hiw-stage-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.ll-hiw-stage-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: var(--space-3);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.ll-hiw-stage-pill:hover {
+  border-color: var(--primary);
+}
+
+.ll-hiw-stage-pill.is-active {
+  background: var(--accent);
+  border-color: var(--primary);
+  color: var(--primary-link);
+}
+
+.ll-hiw-stage-pill.is-planned {
+  border-style: dashed;
+}
+
+.ll-hiw-pill-top {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.ll-hiw-stage-num {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ll-hiw-stage-pill.is-active .ll-hiw-stage-num {
+  color: var(--primary-link);
+}
+
+.ll-hiw-stage-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ll-guard-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chart-2);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.ll-badge-guard {
+  background: var(--success-bg);
+  color: var(--success-text);
+}
+
+.ll-badge-guard[hidden] {
+  display: none;
+}
+
+#hiwRoot.is-highlight-guards .ll-hiw-stage-pill.has-guard {
+  border-color: var(--chart-2);
+  background: var(--success-bg);
+}
+
+#hiwRoot.is-highlight-guards .ll-hiw-guard-item {
+  border-color: var(--chart-2);
+  background: var(--success-bg);
+}
+
+#hiwDetailCard.is-planned {
+  border-style: dashed;
+}
+
+.ll-hiw-sheet-head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.ll-hiw-stage-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.ll-hiw-what-happens {
+  margin-top: var(--space-1);
+  font-size: 14px;
+  color: var(--muted-text);
+  line-height: 1.5;
+  max-width: 72ch;
+}
+
+.ll-hiw-facts-grid,
+.ll-hiw-student-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.ll-hiw-fact-val {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.ll-hiw-guards-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+}
+
+.ll-hiw-guard-item {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--success-border);
+  background: var(--background);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ll-hiw-guard-item strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success-text);
+}
+
+.ll-hiw-links-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.ll-hiw-link-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (max-width: 1080px) {
+  .ll-hiw-stage-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ll-hiw-facts-grid,
+  .ll-hiw-student-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .ll-hiw-stage-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ll-hiw-stage-pill {
+    min-height: 44px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ll-hiw-pill-top {
+    width: auto;
+  }
+
+  .ll-hiw-stage-name {
+    flex: 1 1 auto;
+  }
+
+  .ll-hiw-detail-wrap.is-sheet-open {
+    position: fixed;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    max-height: 84dvh;
+    overflow-y: auto;
+    z-index: 75;
+  }
+
+  .ll-hiw-detail-wrap.is-sheet-open .ll-hiw-sheet-head {
+    display: flex;
+  }
+}
+
 /* Tree / Code Preview */
 .ll-code-block {
   font-family: var(--font-mono);

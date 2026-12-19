@@ -1,6 +1,7 @@
 /* ==========================================================================
    Single Student Risk Predictor Controller (/predict)
-   - Debounced live scoring with AbortController + explicit Run button
+   - Explicit Run assessment scoring with AbortController + request ID guard
+   - Starts idle; marks existing result out of date when inputs change
    - Linear pass-probability scale showing 50% & 75% tier thresholds
    - Diverging TreeSHAP feature driver list built safely with textContent
    ========================================================================== */
@@ -13,11 +14,17 @@
     if (!form) return;
 
     const tracker = window.LearnLift.createRequestTracker();
-    let debounceTimer = null;
-
     const predictBtn = document.getElementById('predictBtn');
     const resultCard = document.getElementById('resultCard');
+
+    const adviseBtnCheck = () => {
+      const valid = typeof form.checkValidity === 'function' ? form.checkValidity() : true;
+      const requiredFields = Array.from(form.querySelectorAll('[required]'));
+      const filled = requiredFields.every(field => String(field.value || '').trim() !== '');
+      predictBtn.disabled = !(valid && filled);
+    };
     const retryBtn = document.getElementById('retryPredictBtn');
+    const staleBanner = document.getElementById('predStaleBanner');
     const errorMsgEl = document.getElementById('predictErrorMsg');
     const predScoreEl = document.getElementById('predScore');
     const predPassHero = document.getElementById('predPassHero');
@@ -29,12 +36,26 @@
     const adviceEl = document.getElementById('predAdviceText');
     let hasScoredOnce = false;
 
-    async function runPrediction() {
-      const req = tracker.next();
-      window.LearnLift.clearErrorBanner('resultCard');
-      if (!hasScoredOnce) {
-        window.LearnLift.setPanelState(resultCard, 'loading');
+    function clearStaleState() {
+      resultCard.classList.remove('is-stale');
+      if (staleBanner) staleBanner.hidden = true;
+    }
+
+    function markStaleIfScored() {
+      if (!hasScoredOnce) return;
+      if (resultCard.getAttribute('data-state') === 'success') {
+        resultCard.classList.add('is-stale');
+        if (staleBanner) staleBanner.hidden = false;
       }
+    }
+
+    async function runPrediction() {
+      adviseBtnCheck();
+      if (predictBtn.disabled) return;
+      const req = tracker.next();
+      clearStaleState();
+      window.LearnLift.clearErrorBanner('resultCard');
+      window.LearnLift.setPanelState(resultCard, 'loading');
       window.LearnLift.setButtonLoading(predictBtn, true);
 
       const fd = new FormData(form);
@@ -106,15 +127,18 @@
           explainSec.hidden = true;
         }
         hasScoredOnce = true;
+        clearStaleState();
         window.LearnLift.setPanelState(resultCard, 'success');
       } catch (err) {
         if (err && err.name === 'AbortError') return;
         if (!tracker.isLatest(req.id)) return;
+        clearStaleState();
         if (errorMsgEl) errorMsgEl.textContent = (err && err.message) || 'Prediction request failed.';
         window.LearnLift.setPanelState(resultCard, 'error');
       } finally {
         if (tracker.isLatest(req.id)) {
           window.LearnLift.setButtonLoading(predictBtn, false);
+          adviseBtnCheck();
         }
       }
     }
@@ -123,22 +147,22 @@
 
     form.addEventListener('submit', event => {
       event.preventDefault();
-      window.clearTimeout(debounceTimer);
       runPrediction();
     });
 
     form.querySelectorAll('input, select').forEach(el => {
       el.addEventListener('input', () => {
-        window.clearTimeout(debounceTimer);
-        debounceTimer = window.setTimeout(runPrediction, 180);
+        adviseBtnCheck();
+        markStaleIfScored();
       });
       el.addEventListener('change', () => {
-        window.clearTimeout(debounceTimer);
-        debounceTimer = window.setTimeout(runPrediction, 100);
+        adviseBtnCheck();
+        markStaleIfScored();
       });
     });
 
-    runPrediction();
+    adviseBtnCheck();
+    window.LearnLift.setPanelState(resultCard, 'idle');
   }
 
   document.addEventListener('DOMContentLoaded', init);

@@ -2,14 +2,14 @@
 
 # LearnLift — Open University Learning Analytics & Predictive ML Studio
 
-**An open-source, zero-leakage Machine Learning workbench turning 10.65M+ student clickstream logs and assessment records into early dropout warnings, grade forecasts, cohort clusters, and counterfactual study simulations.**
+**An open-source, leakage-controlled Machine Learning workbench turning 10.65M+ student clickstream logs and assessment records into early dropout warnings, grade forecasts, cohort clusters, and counterfactual study simulations.**
 
 [![CI](https://github.com/Chaithanyarajpeddireddy-lgtm/LearnLift_MachineLearning/actions/workflows/ci.yml/badge.svg)](https://github.com/Chaithanyarajpeddireddy-lgtm/LearnLift_MachineLearning/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Docker](https://img.shields.io/badge/Docker-Gunicorn%20Ready-2496ED?logo=docker&logoColor=white)](Dockerfile)
 
-**Live demo:** https://learnlift-oulad-studio.onrender.com (free hosting: the first load can take about a minute; runs on a 1,200-row demo sample, full-dataset benchmarks are in the table below)
+Live demo: https://learnlift-oulad-studio.onrender.com (free hosting, the first load can take about a minute; the demo runs on a 1,200-row sample, and the benchmark numbers come from the full dataset)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dark/overview.webp" />
@@ -147,6 +147,14 @@ python train.py
 |---|---|
 | ![Risk Predictor Light](docs/assets/screenshots/light/predict.webp) | ![Analytics Leaderboard Dark](docs/assets/screenshots/dark/analytics.webp) |
 
+### How It Works (`/how-it-works`)
+
+Explore an interactive 10-stage walkthrough of LearnLift's ingestion, cleaning, Day-60 feature building, student-grouped splitting, model training, TreeSHAP explanation, and planned drift monitoring—complete with verified leakage-guard highlighting and a read-only **Follow one student** trace (`/api/pipeline/student`).
+
+| How It Works (Light) | How It Works (Dark) |
+|---|---|
+| ![How It Works Light](docs/assets/screenshots/light/how-it-works.webp) | ![How It Works Dark](docs/assets/screenshots/dark/how-it-works.webp) |
+
 Read [docs/redesign.md](docs/redesign.md) for side-by-side Before/After screenshots, Lighthouse/axe accessibility scores, and page load measurements (including reducing `/analytics` GET latency from `91.2 s` to sub-second benchmark lookups).
 
 ---
@@ -173,7 +181,7 @@ See [docs/architecture.md](docs/architecture.md) and [docs/model-card.md](docs/m
 ├── app.py                        # Thin WSGI entry point exposing `app`
 ├── train.py                      # Offline CLI trainer -> artifacts/*.joblib & metrics.json
 ├── gunicorn.conf.py              # Gunicorn worker/thread config reading env vars
-├── pyproject.toml                # Single-source version (1.0.0), Ruff & pytest config
+├── pyproject.toml                # Single-source version (1.1.0), Ruff & pytest config
 ├── Dockerfile & docker-compose.yml
 ├── learnlift/                    # Core ML modules (data, models, unsupervised, inference, plots)
 │   └── web/                      # Flask factory, config, security hooks, limiter & blueprints
@@ -191,7 +199,7 @@ See [docs/architecture.md](docs/architecture.md) and [docs/model-card.md](docs/m
 
 LearnLift exposes JSON and CSV endpoints under `/api/*` alongside `/health`:
 
-- `GET /health` — Health, version (`1.0.0`), active data mode, and loaded artifact status
+- `GET /health` — Health, version (`1.1.0`), active data mode, and loaded artifact status
 - `POST /api/predict` — Real-time grade prediction, pass probability, and TreeSHAP attributions
 - `POST /api/simulate-impact` & `POST /api/simulate-curve` — Counterfactual What-If deltas and lever curves
 - `POST /api/batch-predict` — Cohort scoring with server-side row cap (`2,000`) and XSS-safe client rendering
@@ -224,4 +232,4 @@ If you reference the underlying dataset, cite OULAD ([CC BY 4.0](https://creativ
 
 > Kuzilek, J., Hlosta, M., & Zdrahal, Z. (2017). Open University Learning Analytics dataset. *Scientific Data*, 4, Article 170171. https://doi.org/10.1038/sdata.2017.171
 
-Released under the [MIT License](LICENSE). Authors: Chaithanya Raj Peddireddy & G. Narayana (`CITATION.cff`).
+Released under the [MIT License](LICENSE). Author: P. Chaithanya Raj (`CITATION.cff`).

@@ -233,7 +233,12 @@
               <span id="deltaPassSub" class="ll-stat-sub">-- to --</span>
             </div>
             <div id="deltaDropoutChip" class="ll-delta-chip">
-              <span class="ll-stat-label">Dropout risk</span>
+              <span class="ll-stat-label ll-label-with-tip">
+                <span>Risk of not passing</span>
+                <button type="button" class="ll-tip-trigger" aria-label="Computed as 100% minus pass probability" title="Computed as 100% minus pass probability">
+                  <svg class="ll-icon ll-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                </button>
+              </span>
               <strong id="deltaDropoutText" class="ll-delta-chip-val">+0.0%</strong>
               <span id="deltaDropoutSub" class="ll-stat-sub">-- to --</span>
             </div>
@@ -296,7 +301,7 @@
                 <th>Levers (Sub / Cr / Lead)</th>
                 <th>Grade delta</th>
                 <th>Pass delta</th>
-                <th>Dropout delta</th>
+                <th>Risk of not passing delta</th>
               </tr>
             </thead>
             <tbody id="savedScenariosBody"></tbody>
@@ -311,7 +316,7 @@
     <div class="ll-sim-bottom-metrics">
       <span>Grade <strong id="barGradeDelta">+0.0%</strong></span>
       <span>Pass <strong id="barPassDelta">+0.0%</strong></span>
-      <span>Dropout <strong id="barDropoutDelta">+0.0%</strong></span>
+      <span>Not passing <strong id="barDropoutDelta">+0.0%</strong></span>
     </div>
     <button id="viewDetailsBtn" type="button" class="ll-btn ll-btn-primary ll-btn-sm">View details</button>
   </div>

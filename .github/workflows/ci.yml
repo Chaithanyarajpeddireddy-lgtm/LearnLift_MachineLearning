@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -26,6 +26,9 @@ jobs:
 
       - name: Lint with Ruff
         run: ruff check learnlift tests app.py train.py scripts
+
+      - name: Security Vulnerability Audit
+        run: pip-audit -r requirements.txt
 
       - name: Verify README benchmark table matches metrics.json
         run: python scripts/render_benchmarks.py --check
